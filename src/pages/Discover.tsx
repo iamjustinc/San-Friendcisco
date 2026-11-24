@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { Page, Schedule } from "@/types"
+import type { Page } from "@/types"
 import { CATEGORY_STYLE, categories, events } from "@/data/events"
 import { DATE_FILTERS, type DateFilter, captionFor } from "@/lib/dates"
 import { SORT_KEYS, type SortKey, filterEvents } from "@/lib/filterEvents"
@@ -11,14 +11,14 @@ import { ORIGIN } from "@/lib/geo"
 
 export function Discover({
   saved,
-  schedule,
+  plannedIds,
   toggleSave,
   addToPlan,
   openEvent,
   navigate,
 }: {
   saved: number[]
-  schedule: Schedule
+  plannedIds: number[]
   toggleSave: (id: number) => void
   addToPlan: (id: number) => void
   openEvent: (id: number) => void
@@ -31,7 +31,7 @@ export function Discover({
   const filtered = filterEvents(events, { query, category, date, sort })
   const nextSort = () =>
     setSort((s) => SORT_KEYS[(SORT_KEYS.indexOf(s) + 1) % SORT_KEYS.length])
-  const inPlan = [...schedule.saturday, ...schedule.sunday]
+  const inPlan = plannedIds
   return (
     <main className="page discover-page">
       <section className="discover-intro">

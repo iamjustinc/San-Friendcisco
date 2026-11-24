@@ -50,5 +50,3 @@ export type EventItem = LatLng & {
   distance: string
 }
 
-export type Schedule = { saturday: number[]; sunday: number[] }
-export type Day = keyof Schedule

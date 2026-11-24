@@ -8,7 +8,9 @@ import {
   useParams,
 } from "react-router-dom"
 import type { ReactNode } from "react"
-import type { EventItem, Page, Schedule } from "@/types"
+import type { EventItem, Page } from "@/types"
+import { type Plan, isWeekendDate, migratePlan, plannedEventIds, starterPlan } from "@/lib/plan"
+import { toISODate, upcomingWeekend } from "@/lib/dates"
 import { eventById } from "@/data/events"
 import { PATHS, eventPath, pageFromPath } from "@/routes"
 import { useStoredState } from "@/hooks"
@@ -30,16 +32,26 @@ function EventRoute({ children }: { children: (e: EventItem) => ReactNode }) {
   return event ? children(event) : <Navigate to={PATHS.discover} replace />
 }
 
+/** Saved v2 plan → migrated Phase-1 plan → starter sample plan. */
+function initialPlan(): Plan {
+  try {
+    if (localStorage.getItem("sf-plan-v2")) return {}
+    const legacy = localStorage.getItem("sf-plan")
+    if (legacy) return migratePlan(JSON.parse(legacy))
+  } catch {
+    /* storage unavailable */
+  }
+  return starterPlan()
+}
+
 export default function App() {
   const location = useLocation()
   const routerNavigate = useNavigate()
   const page = pageFromPath(location.pathname)
 
   const [saved, setSaved] = useStoredState<number[]>("sf-saved", [2, 6])
-  const [schedule, setSchedule] = useStoredState<Schedule>("sf-plan", {
-    saturday: [2, 1, 3],
-    sunday: [5],
-  })
+  const [plan, setPlan] = useStoredState<Plan>("sf-plan-v2", initialPlan())
+  const planned = plannedEventIds(plan)
   const [toast, setToast] = useState("")
   const toastTimer = useRef<number | undefined>(undefined)
 
@@ -56,8 +68,7 @@ export default function App() {
     routerNavigate(p === "detail" ? eventPath(1) : PATHS[p])
   const openEvent = (id: number) => routerNavigate(eventPath(id))
 
-  const inPlan = (id: number) =>
-    schedule.saturday.includes(id) || schedule.sunday.includes(id)
+  const inPlan = (id: number) => planned.includes(id)
   const toggleSave = (id: number) => {
     const adding = !saved.includes(id)
     setSaved((s) => (adding ? [...s, id] : s.filter((x) => x !== id)))
@@ -72,11 +83,17 @@ export default function App() {
       notify("Already waiting in your weekend!")
       return
     }
-    const day = eventById(id)?.date.startsWith("Sun") ? "sunday" : "saturday"
-    setSchedule((s) => ({ ...s, [day]: [...s[day], id] }))
-    notify(
-      `Adventure unlocked! Added to ${day === "sunday" ? "Sunday" : "Saturday"}.`,
-    )
+    const event = eventById(id)
+    if (!event) return
+    if (!isWeekendDate(event.dateISO)) {
+      notify("That's a weekday adventure—My Weekend plans Saturdays & Sundays.")
+      return
+    }
+    setPlan((p) => ({
+      ...p,
+      [event.dateISO]: [...(p[event.dateISO] ?? []), { kind: "event", id }],
+    }))
+    notify(`Adventure unlocked! Added to ${event.date}.`)
   }
 
   return (
@@ -92,7 +109,7 @@ export default function App() {
           element={
             <Discover
               saved={saved}
-              schedule={schedule}
+              plannedIds={planned}
               toggleSave={toggleSave}
               addToPlan={addToPlan}
               openEvent={openEvent}
@@ -123,8 +140,8 @@ export default function App() {
           path={PATHS.planner}
           element={
             <Planner
-              schedule={schedule}
-              setSchedule={setSchedule}
+              plan={plan}
+              setPlan={setPlan}
               openEvent={openEvent}
               navigate={navigate}
               notify={notify}
@@ -136,7 +153,14 @@ export default function App() {
           element={
             <Generator
               savePlan={(ids) => {
-                setSchedule((s) => ({ ...s, saturday: ids }))
+                const sat = toISODate(upcomingWeekend().saturday)
+                setPlan((p) => ({
+                  ...p,
+                  [sat]: [
+                    ...(p[sat] ?? []).filter((i) => i.kind === "custom"),
+                    ...ids.map((id) => ({ kind: "event" as const, id })),
+                  ],
+                }))
                 notify("Your generated weekend is saved!")
               }}
               navigate={navigate}

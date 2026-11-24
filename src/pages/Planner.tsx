@@ -1,75 +1,126 @@
 import { useState } from "react"
-import type { Day, Page, Schedule } from "@/types"
-import { eventById, vibes } from "@/data/events"
+import type { Page } from "@/types"
+import { vibes } from "@/data/events"
 import { formatMiles, straightLineMiles } from "@/lib/geo"
 import { copyText } from "@/lib/share"
-import { formatRange, upcomingWeekend } from "@/lib/dates"
-import { findOverlaps, formatDuration } from "@/lib/time"
+import { addDays, formatLongDate, formatRange, fromISODate, toISODate } from "@/lib/dates"
+import { formatDuration } from "@/lib/time"
+import {
+  type Plan,
+  type PlanItem,
+  type Stop,
+  clockFromInput,
+  formatClock,
+  inputFromClock,
+  itemKey,
+  overlappingKeys,
+  plannableWeekends,
+  stopsFor,
+} from "@/lib/plan"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { PixelPal } from "@/components/PixelPal"
 
+type Draft = { key?: string; title: string; time: string; durationMins: number }
+const EMPTY_DRAFT: Draft = { title: "", time: "12:00", durationMins: 60 }
+
 export function Planner({
-  schedule,
-  setSchedule,
+  plan,
+  setPlan,
   openEvent,
   navigate,
   notify,
 }: {
-  schedule: Schedule
-  setSchedule: React.Dispatch<React.SetStateAction<Schedule>>
+  plan: Plan
+  setPlan: React.Dispatch<React.SetStateAction<Plan>>
   openEvent: (id: number) => void
   navigate: (p: Page) => void
   notify: (m: string) => void
 }) {
-  const [day, setDay] = useState<Day>("saturday")
+  const weekends = plannableWeekends()
+  const [weekendIdx, setWeekendIdx] = useState(0)
+  const [day, setDay] = useState<"saturday" | "sunday">("saturday")
   const [vibe, setVibe] = useState(vibes[0])
-  const weekend = upcomingWeekend()
-  const ids = schedule[day]
-  const dayEvents = ids.map((id) => eventById(id)).filter((e) => e !== undefined)
-  const overlaps = findOverlaps(dayEvents)
+  const [draft, setDraft] = useState<Draft | null>(null)
+
+  const saturday = fromISODate(weekends[weekendIdx])
+  const sunday = addDays(saturday, 1)
+  const satISO = toISODate(saturday)
+  const sunISO = toISODate(sunday)
+  const dateISO = day === "saturday" ? satISO : sunISO
+  const stops = stopsFor(plan, dateISO)
+  const overlaps = overlappingKeys(stops)
+  const count = stops.length
+
+  const setDayItems = (fn: (items: PlanItem[]) => PlanItem[]) =>
+    setPlan((p) => ({ ...p, [dateISO]: fn(p[dateISO] ?? []) }))
+
+  const remove = (stop: Stop) => {
+    setDayItems((items) => items.filter((i) => itemKey(i) !== stop.key))
+    notify(`Removed ${stop.title}`)
+  }
+
+  const saveDraft = () => {
+    if (!draft) return
+    const title = draft.title.trim()
+    const time = clockFromInput(draft.time)
+    if (!title || !time) {
+      notify("Give your stop a name and a start time")
+      return
+    }
+    const item: PlanItem = {
+      kind: "custom",
+      key: draft.key ?? `c${Date.now().toString(36)}`,
+      title,
+      time,
+      durationMins: draft.durationMins,
+    }
+    setDayItems((items) =>
+      draft.key
+        ? items.map((i) => (itemKey(i) === draft.key ? item : i))
+        : [...items, item],
+    )
+    notify(draft.key ? "Stop updated!" : "Your own little stop is on the plan!")
+    setDraft(null)
+  }
+
   const sharePlan = async () => {
-    const lines = (["saturday", "sunday"] as Day[]).flatMap((d) => [
-      `${d[0].toUpperCase()}${d.slice(1)}:`,
-      ...schedule[d]
-        .map((id) => eventById(id))
-        .filter((e) => e !== undefined)
-        .map((e) => `  ${e.time} · ${e.title} (${e.neighborhood})`),
+    const lines = [
+      [satISO, "Saturday"],
+      [sunISO, "Sunday"],
+    ].flatMap(([iso, label]) => [
+      `${label} (${formatLongDate(fromISODate(iso))}):`,
+      ...stopsFor(plan, iso).map(
+        (s) =>
+          `  ${s.time} · ${s.title}${s.event ? ` (${s.event.neighborhood})` : ""}`,
+      ),
     ])
     const ok = await copyText(
       `My San Friendcisco weekend (sample listings)\n${lines.join("\n")}`,
     )
     notify(ok ? "Weekend plan copied—paste it anywhere!" : "Couldn't reach your clipboard")
   }
-  const remove = (id: number) =>
-    setSchedule((s) => ({ ...s, [day]: s[day].filter((x) => x !== id) }))
-  const move = (from: number, to: number) => {
-    setSchedule((s) => {
-      const next = [...s[day]]
-      const [item] = next.splice(from, 1)
-      next.splice(to, 0, item)
-      return { ...s, [day]: next }
-    })
+
+  const switchWeekend = (delta: number) => {
+    setWeekendIdx((i) => Math.min(Math.max(i + delta, 0), weekends.length - 1))
+    setDraft(null)
   }
+
   return (
     <main className="page planner-page">
       <section className="planner-title">
         <div>
           <span className="eyebrow">
-            MY WEEKEND · {formatRange(weekend.saturday, weekend.sunday).toUpperCase()}
+            MY WEEKEND · {formatRange(saturday, sunday).toUpperCase()}
           </span>
           <h1>
             Let's make weekend magic! <em>✦</em>
           </h1>
-          <p>Drag, shuffle, and make it all feel just right.</p>
+          <p>Line up your adventures—we'll keep the timing honest.</p>
         </div>
         <div className="planner-actions">
           <PixelPal kind="artist" />
-          <Button
-            variant="secondary"
-            onClick={sharePlan}
-            className="share-btn"
-          >
+          <Button variant="secondary" onClick={sharePlan} className="share-btn">
             <Icon name="share" /> Share
           </Button>
           <Button
@@ -101,26 +152,55 @@ export function Planner({
       </section>
       <div className="planner-grid">
         <section>
-          <div className="day-tabs">
+          <div className="weekend-switch">
             <button
-              className={day === "saturday" ? "active" : ""}
-              onClick={() => setDay("saturday")}
+              onClick={() => switchWeekend(-1)}
+              disabled={weekendIdx === 0}
+              aria-label="Previous weekend"
             >
-              <span>SAT</span>
-              <b>Saturday</b>
-              <small>{schedule.saturday.length} adventures</small>
+              ←
             </button>
+            <b>
+              {weekendIdx === 0
+                ? "This weekend"
+                : weekendIdx === 1
+                  ? "Next weekend"
+                  : `In ${weekendIdx} weekends`}
+              <small>{formatRange(saturday, sunday)}</small>
+            </b>
             <button
-              className={day === "sunday" ? "active" : ""}
-              onClick={() => setDay("sunday")}
+              onClick={() => switchWeekend(1)}
+              disabled={weekendIdx === weekends.length - 1}
+              aria-label="Next weekend"
             >
-              <span>SUN</span>
-              <b>Sunday</b>
-              <small>{schedule.sunday.length} adventures</small>
+              →
             </button>
           </div>
+          <div className="day-tabs">
+            {(
+              [
+                ["saturday", "SAT", "Saturday", satISO],
+                ["sunday", "SUN", "Sunday", sunISO],
+              ] as const
+            ).map(([d, short, label, iso]) => (
+              <button
+                key={d}
+                className={day === d ? "active" : ""}
+                onClick={() => {
+                  setDay(d)
+                  setDraft(null)
+                }}
+              >
+                <span>{short}</span>
+                <b>
+                  {label} {fromISODate(iso).getDate()}
+                </b>
+                <small>{(plan[iso] ?? []).length} adventures</small>
+              </button>
+            ))}
+          </div>
           <div className="timeline">
-            {ids.length === 0 ? (
+            {count === 0 && !draft ? (
               <div className="timeline-empty">
                 <span>☁</span>
                 <h3>A whole day of possibility</h3>
@@ -130,51 +210,83 @@ export function Planner({
                 </Button>
               </div>
             ) : (
-              dayEvents.map((event, index) => {
-                const id = event.id
-                const prev = dayEvents[index - 1]
+              stops.map((stop, index) => {
+                const prev = stops[index - 1]
+                const gap = prev ? stop.start - prev.end : 0
+                const clash = overlaps.get(stop.key)
+                const e = stop.event
                 return (
-                  <div key={id}>
-                    {index > 0 && (
-                      <div className="travel-time">
+                  <div key={stop.key}>
+                    {prev && (
+                      <div className={`travel-time${gap < 0 ? " is-tight" : ""}`}>
                         <span>↓</span>
-                        <b>{formatMiles(straightLineMiles(prev, event))} apart</b>
-                        <small>straight-line · route time not connected yet</small>
+                        <b>
+                          {gap < 0
+                            ? "Overlaps the previous stop"
+                            : gap === 0
+                              ? "Back-to-back"
+                              : `${formatDuration(gap)} free`}
+                        </b>
+                        <small>
+                          {prev.event && e
+                            ? `${formatMiles(straightLineMiles(prev.event, e))} apart · straight-line, route time not connected yet`
+                            : "route time not connected yet"}
+                        </small>
                       </div>
                     )}
-                    <div
-                      className="timeline-item"
-                      draggable
-                      onDragStart={(e) =>
-                        e.dataTransfer.setData("index", String(index))
-                      }
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) =>
-                        move(Number(e.dataTransfer.getData("index")), index)
-                      }
-                    >
+                    <div className={`timeline-item${clash ? " has-conflict" : ""}`}>
                       <div className="time">
-                        <b>{event.time}</b>
-                        <small>{formatDuration(event.durationMins)}</small>
+                        <b>{stop.time}</b>
+                        <small>
+                          <span className="time-end">to {formatClock(stop.end)} · </span>
+                          {formatDuration(stop.durationMins)}
+                        </small>
                       </div>
                       <article
                         style={
-                          { "--card-color": event.color } as React.CSSProperties
+                          {
+                            "--card-color": e?.color ?? "#FFF3D6",
+                          } as React.CSSProperties
                         }
                       >
-                        <span className="drag">⠿</span>
-                        <img src={event.image} alt="" />
-                        <button onClick={() => openEvent(id)}>
-                          <small>{event.category}</small>
-                          <h3>{event.title}</h3>
-                          <p>
-                            <Icon name="pin" size={14} /> {event.neighborhood}
-                          </p>
+                        <span className="drag" aria-hidden="true">
+                          {e?.icon ?? "✎"}
+                        </span>
+                        {e ? (
+                          <img src={e.image} alt="" />
+                        ) : (
+                          <span className="custom-thumb" aria-hidden="true">
+                            ☕
+                          </span>
+                        )}
+                        <button
+                          onClick={() =>
+                            e
+                              ? openEvent(e.id)
+                              : stop.item.kind === "custom" &&
+                                setDraft({
+                                  key: stop.key,
+                                  title: stop.title,
+                                  time: inputFromClock(stop.time),
+                                  durationMins: stop.durationMins,
+                                })
+                          }
+                        >
+                          <small>{e ? e.category : "Your stop · tap to edit"}</small>
+                          <h3>{stop.title}</h3>
+                          {e && (
+                            <p>
+                              <Icon name="pin" size={14} /> {e.neighborhood}
+                            </p>
+                          )}
+                          {clash && (
+                            <em className="conflict-badge">Overlaps {clash}</em>
+                          )}
                         </button>
                         <button
                           className="remove"
-                          onClick={() => remove(id)}
-                          aria-label="Remove"
+                          onClick={() => remove(stop)}
+                          aria-label={`Remove ${stop.title}`}
                         >
                           <Icon name="close" size={17} />
                         </button>
@@ -184,13 +296,13 @@ export function Planner({
                 )
               })
             )}
-            {dayEvents.length > 1 && (
+            {count > 1 && (
               <div className="conflict-note">
-                <span>{overlaps.length ? "!" : "✦"}</span>
+                <span>{overlaps.size ? "!" : "✦"}</span>
                 <div>
                   <b>
-                    {overlaps.length
-                      ? `Heads up: ${overlaps[0][0].title} overlaps ${overlaps[0][1].title}`
+                    {overlaps.size
+                      ? `${overlaps.size} stops overlap—swap or remove one to make it work`
                       : "No time overlaps—your timing looks lovely!"}
                   </b>
                   <small>
@@ -200,9 +312,73 @@ export function Planner({
                 </div>
               </div>
             )}
-            <button className="add-slot" onClick={() => navigate("discover")}>
-              + Add another adventure
-            </button>
+            {draft ? (
+              <form
+                className="stop-form"
+                onSubmit={(ev) => {
+                  ev.preventDefault()
+                  saveDraft()
+                }}
+              >
+                <b>{draft.key ? "Edit your stop" : "Add your own stop"}</b>
+                <label>
+                  What
+                  <input
+                    autoFocus
+                    value={draft.title}
+                    maxLength={60}
+                    placeholder="Coffee with Jamie, nap, bookstore…"
+                    onChange={(ev) => setDraft({ ...draft, title: ev.target.value })}
+                  />
+                </label>
+                <div className="stop-form-row">
+                  <label>
+                    Starts
+                    <input
+                      type="time"
+                      value={draft.time}
+                      onChange={(ev) => setDraft({ ...draft, time: ev.target.value })}
+                    />
+                  </label>
+                  <label>
+                    For
+                    <select
+                      value={draft.durationMins}
+                      onChange={(ev) =>
+                        setDraft({ ...draft, durationMins: Number(ev.target.value) })
+                      }
+                    >
+                      {[30, 45, 60, 90, 120, 180, 240].map((m) => (
+                        <option key={m} value={m}>
+                          {formatDuration(m)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="stop-form-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setDraft(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary">
+                    {draft.key ? "Save changes" : "Add stop"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="add-slot-row">
+                <button className="add-slot" onClick={() => navigate("discover")}>
+                  + Add another adventure
+                </button>
+                <button className="add-slot" onClick={() => setDraft(EMPTY_DRAFT)}>
+                  ✎ Add your own stop
+                </button>
+              </div>
+            )}
           </div>
         </section>
         <aside className="weekend-progress">
@@ -211,22 +387,18 @@ export function Planner({
             <div className="tiny-city">
               ▥ ▦ ▤ <i>▰</i>
             </div>
-            <b>{ids.length >= 3 ? "✦ COMPLETE ✦" : `${ids.length}/3 PLANS`}</b>
+            <b>{count >= 3 ? "✦ COMPLETE ✦" : `${count}/3 PLANS`}</b>
           </div>
-          <h3>
-            {ids.length >= 3
-              ? "Weekend magic unlocked!"
-              : "Your weekend is blooming"}
-          </h3>
+          <h3>{count >= 3 ? "Weekend magic unlocked!" : "Your weekend is blooming"}</h3>
           <p>
-            {ids.length >= 3
+            {count >= 3
               ? "That is one very cute day."
-              : `Add ${3 - Math.min(ids.length, 3)} more adventure${
-                  ids.length === 2 ? "" : "s"
+              : `Add ${3 - Math.min(count, 3)} more adventure${
+                  count === 2 ? "" : "s"
                 } to fill your day.`}
           </p>
           <div className="progress">
-            <i style={{ width: `${Math.min((ids.length / 3) * 100, 100)}%` }} />
+            <i style={{ width: `${Math.min((count / 3) * 100, 100)}%` }} />
           </div>
           <Button variant="secondary" onClick={() => navigate("generator")}>
             Need inspiration? <span>→</span>
