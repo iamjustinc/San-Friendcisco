@@ -2,8 +2,7 @@ import { useState } from "react"
 import type { EventItem, Page } from "@/types"
 import { useStoredState } from "@/hooks"
 import { VibePlanner } from "@/components/VibePlanner"
-import { WeatherReport } from "@/components/WeatherReport"
-import { indoorAlternative } from "@/lib/recommend"
+import { DEFAULT_PREFS, type Prefs, indoorAlternative } from "@/lib/recommend"
 import type { VibeId } from "@/lib/vibes"
 import { forecastFor, isRough, useForecast } from "@/lib/weather"
 import { formatMiles, straightLineMiles } from "@/lib/geo"
@@ -46,6 +45,7 @@ export function Planner({
   const [weekendIdx, setWeekendIdx] = useState(0)
   const [day, setDay] = useState<"saturday" | "sunday">("saturday")
   const [vibe, setVibe] = useStoredState<VibeId>("sf-vibe", "cozy")
+  const [prefs, setPrefs] = useStoredState<Prefs>("sf-prefs", DEFAULT_PREFS)
   const forecast = useForecast()
   const [draft, setDraft] = useState<Draft | null>(null)
 
@@ -66,7 +66,7 @@ export function Planner({
     setDayItems((items) => [...items, ...fresh.map((e) => ({ kind: "event" as const, id: e.id }))])
     notify(
       fresh.length
-        ? `✦ Added ${fresh.length} ${fresh.length === 1 ? "stop" : "stops"} to ${dayLabel}!`
+        ? `Added ${fresh.length} ${fresh.length === 1 ? "stop" : "stops"} to ${dayLabel}!`
         : `Those are already on ${dayLabel}`,
     )
   }
@@ -162,21 +162,22 @@ export function Planner({
           </Button>
         </div>
       </section>
-      <WeatherReport
+      <VibePlanner
+        vibe={vibe}
+        setVibe={setVibe}
+        prefs={prefs}
+        setPrefs={setPrefs}
+        dateISO={dateISO}
+        dayLabel={dayLabel}
+        day={day}
         saturdayISO={satISO}
         sundayISO={sunISO}
-        state={forecast}
-        day={day}
+        forecast={forecast}
         onPickDay={(d) => {
           setDay(d)
           setDraft(null)
         }}
-      />
-      <VibePlanner
-        vibe={vibe}
-        setVibe={setVibe}
-        dateISO={dateISO}
-        dayLabel={dayLabel}
+        onNextWeekend={weekendIdx < weekends.length - 1 ? () => switchWeekend(1) : undefined}
         stops={stops}
         weather={weather}
         onAdd={addEvents}

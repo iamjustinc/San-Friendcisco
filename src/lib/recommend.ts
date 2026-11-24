@@ -19,6 +19,19 @@ const VIBE_CATEGORIES: Record<Exclude<VibeId, "surprise">, Category[]> = {
 const DAY_START = 7 * 60
 const DAY_END = 23 * 60
 
+/** When the user is free (Phase 6 personalization). */
+export type TimeWindow = "all" | "morning" | "afternoon" | "evening"
+export const WINDOWS: Record<TimeWindow, { label: string; icon: string; from: number; to: number }> = {
+  all: { label: "All day", icon: "☀", from: DAY_START, to: DAY_END },
+  morning: { label: "Morning", icon: "🌅", from: DAY_START, to: 13 * 60 },
+  afternoon: { label: "Afternoon", icon: "🌤", from: 11 * 60 + 30, to: 18 * 60 + 30 },
+  evening: { label: "Evening", icon: "🌙", from: 16 * 60 + 30, to: DAY_END },
+}
+
+/** Saved personalization: budget cap, availability and interests. */
+export type Prefs = { budget: number; window: TimeWindow; interests: Category[] }
+export const DEFAULT_PREFS: Prefs = { budget: 3, window: "all", interests: [] }
+
 /** Deterministic PRNG so "Shuffle" is reproducible per seed. */
 export function rng(seed: number) {
   let a = seed >>> 0
@@ -58,8 +71,9 @@ export function feasible(slots: Slot[]) {
  * Can `cand` be added without overlapping (incl. travel buffer) anything already
  * scheduled? Existing stops are not required to fit each other.
  */
-export function fits(scheduled: Slot[], cand: Slot) {
-  if (cand.start < DAY_START || cand.end > DAY_END) return false
+export function fits(scheduled: Slot[], cand: Slot, window: TimeWindow = "all") {
+  const w = WINDOWS[window]
+  if (cand.start < w.from || cand.end > w.to) return false
   return scheduled.every((s) =>
     cand.start >= s.start
       ? cand.start >= s.end + travelBuffer(s.event, cand.event)
@@ -74,9 +88,11 @@ export function scoreEvent(
   vibe: VibeId,
   weather: DayForecast | undefined,
   rand: () => number,
+  interests: Category[] = [],
 ): { score: number; reason: string } {
   let score = 0
   let reason = ""
+  const loved = interests.includes(e.category)
   if (vibe === "surprise") {
     score = rand() * 5
     reason = "A wildcard pick"
@@ -109,6 +125,10 @@ export function scoreEvent(
       if (vibe !== "surprise") reason = `Made for ${weather.kind} weather`
     }
   }
+  if (loved) {
+    score += 3
+    if (!reason.startsWith("Indoor")) reason = "Matches your interests"
+  }
   return { score, reason: reason || "Fits nicely into your day" }
 }
 
@@ -123,6 +143,9 @@ export type RecommendOptions = {
   seed?: number
   count?: number
   pool?: EventItem[]
+  /** Phase 6 personalization. */
+  window?: TimeWindow
+  interests?: Category[]
 }
 
 /** Build a themed, conflict-free, chronological itinerary for one day. */
@@ -135,13 +158,15 @@ export function recommendDay({
   seed = 1,
   count = 4,
   pool = upcomingEvents,
+  window = "all",
+  interests = [],
 }: RecommendOptions): Suggestion[] {
   const rand = rng(seed * 7919 + dateISO.split("-").reduce((a, n) => a * 31 + Number(n), 0))
   const taken = new Set(existing.flatMap((s) => (s.event ? [s.event.id] : [])))
   const fixed: Slot[] = existing.map((s) => ({ start: s.start, end: s.end, event: s.event }))
   const ranked = pool
     .filter((e) => e.dateISO === dateISO && !taken.has(e.id) && e.priceLevel <= maxPriceLevel)
-    .map((e) => ({ e, ...scoreEvent(e, vibe, weather, rand) }))
+    .map((e) => ({ e, ...scoreEvent(e, vibe, weather, rand, interests) }))
     .sort((a, b) => b.score - a.score)
 
   const chosen: Suggestion[] = []
@@ -158,7 +183,7 @@ export function recommendDay({
       if (vibe !== "outdoorsy" || outdoorPicks >= 1) continue
       outdoorPicks++
     }
-    if (!fits([...fixed, ...chosen.map((c) => slotOf(c.event))], slotOf(e))) continue
+    if (!fits([...fixed, ...chosen.map((c) => slotOf(c.event))], slotOf(e), window)) continue
     chosen.push({ event: e, reason })
     perCategory.set(e.category, (perCategory.get(e.category) ?? 0) + 1)
   }

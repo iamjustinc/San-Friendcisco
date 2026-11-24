@@ -129,3 +129,34 @@ describe("vibes under real-world weather", () => {
     expect(classify({ code: 53, high: 64, precip: 77, wind: 10 })).toBe("rainy")
   })
 })
+
+describe("phase 6 personalization", () => {
+  const dateISO = weekendDates[0]
+  it("respects the availability window", () => {
+    for (const w of ["morning", "afternoon", "evening"] as const) {
+      const recs = recommendDay({ dateISO, vibe: "surprise", window: w, pool: events })
+      const { from, to } = { morning: [420, 780], afternoon: [690, 1110], evening: [990, 1380] }[w].reduce(
+        (acc, v, i) => (i ? { ...acc, to: v } : { ...acc, from: v }),
+        { from: 0, to: 0 },
+      )
+      for (const r of recs) {
+        const s = parseClock(r.event.time)
+        expect(s).toBeGreaterThanOrEqual(from)
+        expect(s + r.event.durationMins).toBeLessThanOrEqual(to)
+      }
+    }
+  })
+  it("respects the budget cap", () => {
+    for (const v of VIBES) {
+      const recs = recommendDay({ dateISO, vibe: v.id, maxPriceLevel: 0, pool: events })
+      expect(recs.every((r) => r.event.priceLevel === 0)).toBe(true)
+    }
+  })
+  it("boosts the user's interests", () => {
+    const base = recommendDay({ dateISO, vibe: "surprise", pool: events, seed: 4 })
+    const art = recommendDay({ dateISO, vibe: "surprise", pool: events, seed: 4, interests: ["Art"] })
+    const count = (l: typeof base) => l.filter((s) => s.event.category === "Art").length
+    expect(count(art)).toBeGreaterThanOrEqual(count(base))
+    expect(art.some((s) => s.reason === "Matches your interests")).toBe(true)
+  })
+})
