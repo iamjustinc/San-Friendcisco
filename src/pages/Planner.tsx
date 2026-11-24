@@ -1,6 +1,11 @@
 import { useState } from "react"
-import type { Page } from "@/types"
-import { vibes } from "@/data/events"
+import type { EventItem, Page } from "@/types"
+import { useStoredState } from "@/hooks"
+import { VibePlanner } from "@/components/VibePlanner"
+import { WeatherReport } from "@/components/WeatherReport"
+import { indoorAlternative } from "@/lib/recommend"
+import type { VibeId } from "@/lib/vibes"
+import { forecastFor, isRough, useForecast } from "@/lib/weather"
 import { formatMiles, straightLineMiles } from "@/lib/geo"
 import { copyText } from "@/lib/share"
 import { addDays, formatLongDate, formatRange, fromISODate, toISODate } from "@/lib/dates"
@@ -40,7 +45,8 @@ export function Planner({
   const weekends = plannableWeekends()
   const [weekendIdx, setWeekendIdx] = useState(0)
   const [day, setDay] = useState<"saturday" | "sunday">("saturday")
-  const [vibe, setVibe] = useState(vibes[0])
+  const [vibe, setVibe] = useStoredState<VibeId>("sf-vibe", "cozy")
+  const forecast = useForecast()
   const [draft, setDraft] = useState<Draft | null>(null)
 
   const saturday = fromISODate(weekends[weekendIdx])
@@ -51,6 +57,32 @@ export function Planner({
   const stops = stopsFor(plan, dateISO)
   const overlaps = overlappingKeys(stops)
   const count = stops.length
+  const weather = forecastFor(forecast, dateISO)
+  const dayLabel = day === "saturday" ? "Saturday" : "Sunday"
+
+  const addEvents = (events: EventItem[]) => {
+    const have = new Set((plan[dateISO] ?? []).map(itemKey))
+    const fresh = events.filter((e) => !have.has(`e${e.id}`))
+    setDayItems((items) => [...items, ...fresh.map((e) => ({ kind: "event" as const, id: e.id }))])
+    notify(
+      fresh.length
+        ? `✦ Added ${fresh.length} ${fresh.length === 1 ? "stop" : "stops"} to ${dayLabel}!`
+        : `Those are already on ${dayLabel}`,
+    )
+  }
+  const replaceEvents = (events: EventItem[]) => {
+    setDayItems((items) => [
+      ...items.filter((i) => i.kind === "custom"),
+      ...events.map((e) => ({ kind: "event" as const, id: e.id })),
+    ])
+    notify(`${dayLabel} refreshed—your own stops stayed put ♡`)
+  }
+  const swapStop = (stop: Stop, alt: EventItem) => {
+    setDayItems((items) =>
+      items.map((i) => (itemKey(i) === stop.key ? { kind: "event" as const, id: alt.id } : i)),
+    )
+    notify(`Swapped in ${alt.title}—staying dry!`)
+  }
 
   const setDayItems = (fn: (items: PlanItem[]) => PlanItem[]) =>
     setPlan((p) => ({ ...p, [dateISO]: fn(p[dateISO] ?? []) }))
@@ -130,26 +162,27 @@ export function Planner({
           </Button>
         </div>
       </section>
-      <section className="vibe-panel">
-        <div>
-          <span className="vibe-face">⌣</span>
-          <div>
-            <span className="eyebrow">WEEKEND VIBE</span>
-            <h3>How should it feel?</h3>
-          </div>
-        </div>
-        <div className="vibe-scroll">
-          {vibes.map((v) => (
-            <button
-              key={v}
-              className={vibe === v ? "active" : ""}
-              onClick={() => setVibe(v)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-      </section>
+      <WeatherReport
+        saturdayISO={satISO}
+        sundayISO={sunISO}
+        state={forecast}
+        day={day}
+        onPickDay={(d) => {
+          setDay(d)
+          setDraft(null)
+        }}
+      />
+      <VibePlanner
+        vibe={vibe}
+        setVibe={setVibe}
+        dateISO={dateISO}
+        dayLabel={dayLabel}
+        stops={stops}
+        weather={weather}
+        onAdd={addEvents}
+        onReplace={replaceEvents}
+        openEvent={openEvent}
+      />
       <div className="planner-grid">
         <section>
           <div className="weekend-switch">
@@ -292,6 +325,15 @@ export function Planner({
                         </button>
                       </article>
                     </div>
+                    {e && e.setting === "outdoor" && weather && isRough(weather.kind) && (
+                      <WeatherWarning
+                        stop={stop}
+                        weatherText={`${weather.condition}${weather.precip != null ? `, ${weather.precip}% chance of rain` : ""}, ${weather.high}°`}
+                        alt={indoorAlternative(stop, stops)}
+                        onSwap={(alt) => swapStop(stop, alt)}
+                        openEvent={openEvent}
+                      />
+                    )}
                   </div>
                 )
               })
@@ -406,5 +448,46 @@ export function Planner({
         </aside>
       </div>
     </main>
+  )
+}
+
+function WeatherWarning({
+  stop,
+  weatherText,
+  alt,
+  onSwap,
+  openEvent,
+}: {
+  stop: Stop
+  weatherText: string
+  alt?: EventItem
+  onSwap: (alt: EventItem) => void
+  openEvent: (id: number) => void
+}) {
+  return (
+    <div className="weather-warning" role="note">
+      <span aria-hidden="true">☂</span>
+      <div>
+        <b>
+          {stop.title} is outdoors—forecast says {weatherText}.
+        </b>
+        {alt ? (
+          <small>
+            Cozy backup:{" "}
+            <button className="link-btn" onClick={() => openEvent(alt.id)}>
+              {alt.title}
+            </button>{" "}
+            at {alt.time} (indoors).
+          </small>
+        ) : (
+          <small>Pack a raincoat—no indoor swap fits this time slot.</small>
+        )}
+      </div>
+      {alt && (
+        <button className="btn btn-secondary" onClick={() => onSwap(alt)}>
+          Swap
+        </button>
+      )}
+    </div>
   )
 }

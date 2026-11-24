@@ -2,6 +2,7 @@ import type { EventItem } from "@/types"
 import { eventById, events } from "@/data/events"
 import { addDays, fromISODate, toISODate, upcomingWeekend } from "@/lib/dates"
 import { parseClock } from "@/lib/time"
+import { recommendDay } from "@/lib/recommend"
 
 /** A stop on a plan: a sample event, or something the user typed in themselves. */
 export type PlanItem =
@@ -130,10 +131,11 @@ export function migratePlan(raw: unknown, today = new Date()): Plan {
 /** Starter plan for first-time visitors: a few sample events this weekend. */
 export function starterPlan(today = new Date()): Plan {
   const { saturday, sunday } = upcomingWeekend(today)
+  // A small, conflict-free cozy sample so first-time visitors see a real plan.
   const pick = (iso: string, n: number) =>
-    events
-      .filter((e) => e.dateISO === iso)
-      .slice(0, n)
-      .map((e) => ({ kind: "event" as const, id: e.id }))
+    recommendDay({ dateISO: iso, vibe: "cozy", count: n, pool: events }).map((sug) => ({
+      kind: "event" as const,
+      id: sug.event.id,
+    }))
   return { [toISODate(saturday)]: pick(toISODate(saturday), 3), [toISODate(sunday)]: pick(toISODate(sunday), 1) }
 }

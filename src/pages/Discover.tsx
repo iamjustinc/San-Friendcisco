@@ -8,6 +8,8 @@ import { EventCard } from "@/components/EventCard"
 import { Icon } from "@/components/Icon"
 import { PixelPal } from "@/components/PixelPal"
 import { ORIGIN } from "@/lib/geo"
+import { toISODate } from "@/lib/dates"
+import { forecastFor, useForecast } from "@/lib/weather"
 
 export function Discover({
   saved,
@@ -25,6 +27,8 @@ export function Discover({
   navigate: (p: Page) => void
 }) {
   const [query, setQuery] = useState("")
+  const forecast = useForecast()
+  const today = forecastFor(forecast, toISODate(new Date()))
   const [category, setCategory] = useState<string>("All")
   const [date, setDate] = useState<DateFilter>("This Weekend")
   const [sort, setSort] = useState<SortKey>("Soonest")
@@ -46,10 +50,16 @@ export function Discover({
           </h1>
         </div>
         <div className="weather-card">
-          <span>☀</span>
+          <span>{today?.icon ?? "☀"}</span>
           <div>
-            <b>Weather soon</b>
-            <small>Forecast not connected yet</small>
+            <b>
+              {today
+                ? `${today.high}° & ${today.condition.toLowerCase()}`
+                : forecast.status === "loading"
+                  ? "Checking the sky…"
+                  : "Weather unavailable"}
+            </b>
+            <small>{today ? `Today in SF · ☂ ${today.precip ?? "–"}%` : "Live forecast by Open-Meteo"}</small>
           </div>
         </div>
         <PixelPal />

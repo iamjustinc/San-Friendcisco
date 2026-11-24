@@ -4,9 +4,20 @@ import { weekendDayEvents } from "@/lib/recommend"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { PixelPal } from "@/components/PixelPal"
+import { RsvpInbox } from "@/components/RsvpInbox"
 import { absoluteUrl, copyText } from "@/lib/share"
 
-export function Friends({ notify }: { notify: (m: string) => void }) {
+export function Friends({
+  notify,
+  plannedIds,
+  addToPlan,
+  openEvent,
+}: {
+  notify: (m: string) => void
+  plannedIds: number[]
+  addToPlan: (id: number) => void
+  openEvent: (id: number) => void
+}) {
   const people = [
     { n: "Alex", c: "#FFB7CE", s: "Going" },
     { n: "Jamie", c: "#BBDFFF", s: "Maybe" },
@@ -38,24 +49,12 @@ export function Friends({ notify }: { notify: (m: string) => void }) {
         <Button onClick={() => setInviteOpen(true)}>+ Invite a Friend</Button>
         <PixelPal kind="friend" />
       </section>
-      <div className="invite-banner">
-        <span className="mail-art">✉</span>
-        <div>
-          <span className="eyebrow">A LITTLE LOVE NOTE</span>
-          <h3>Alex invited you to a Saturday adventure!</h3>
-          <p>Picnic, pottery, and a tiny dance floor? Say less.</p>
-        </div>
-        <div>
-          <Button
-            onClick={() => notify("You're going—Alex will be delighted!")}
-          >
-            I'm in!
-          </Button>
-          <Button variant="ghost" onClick={() => notify("Saved for later")}>
-            Maybe
-          </Button>
-        </div>
-      </div>
+      <RsvpInbox
+        notify={notify}
+        plannedIds={plannedIds}
+        addToPlan={addToPlan}
+        openEvent={openEvent}
+      />
       <section className="social-grid">
         <div className="shared-plan">
           <div className="section-heading">

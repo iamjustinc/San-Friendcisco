@@ -145,7 +145,125 @@ const rows: Row[] = [
   [70, 2, 1, "6:00 PM", 120, "Potrero Hill Supper Club", "Food & Drinks", "Potrero Hill", "18th Street", 37.7613, -122.4010, "$55", "A long-table dinner with strangers who'll be friends by dessert. Seasonal menu, chef's choice."],
   [71, 3, 0, "6:00 PM", 120, "Tenderloin Community Garden Night", "Community", "Tenderloin", "Ellis Street garden", 37.7849, -122.4146, "Free", "Plant herbs, swap seedlings, and share a potluck in one of the city's greenest secret corners."],
   [72, 2, 0, "7:30 PM", 90, "Open Mic Jazz Jam", "Music", "Fillmore", "Fillmore Street", 37.7840, -122.4330, "Free", "Sit in with the house trio or just listen — the Fillmore's jazz spirit, alive on a Monday."],
+  // ── Weekend variety for vibe-based planning (all fictional demo events) ──
+  [73, 0, 5, "10:00 AM", 120, "Valencia Bookshop Crawl & Cocoa", "Hidden Gems", "Mission District", "Valencia Street bookshops", 37.7570, -122.4210, "Free", "Wander three indie bookshops with a cocoa punch card and a staff-picks scavenger list."],
+  [74, 0, 5, "8:30 AM", 60, "Slow Coffee Tasting", "Food & Drinks", "Hayes Valley", "Hayes Street café (demo)", 37.7762, -122.4260, "$12", "Taste three single-origin pour-overs side by side while a barista explains what makes each one sing."],
+  [75, 0, 5, "1:00 PM", 120, "Open Studios Saturday", "Art", "Dogpatch", "Minnesota Street studios", 37.7545, -122.3898, "Free", "Peek into working artist studios, chat with painters and printmakers, and leave with a tiny zine."],
+  [76, 0, 5, "10:30 AM", 90, "Brunch Club: Mission Edition", "Food & Drinks", "Mission District", "Mission brunch spot (demo)", 37.7599, -122.4148, "$$", "Chilaquiles, guava pastries, and a long table of new brunch buddies."],
+  [77, 0, 5, "4:30 PM", 90, "Golden Gate Bridge Sunset Walk", "Outdoors", "Presidio", "Golden Gate Bridge Welcome Center", 37.8078, -122.4750, "Free", "Walk out onto the bridge as the sun drops behind the headlands—bring a jacket and your best camera."],
+  [78, 0, 5, "12:30 PM", 60, "Painted Ladies Photo Stroll", "Hidden Gems", "Alamo Square", "Alamo Square Park", 37.7762, -122.4330, "Free", "A photographer's tour of the most famous Victorians in town, with tips for the perfect postcard shot."],
+  [79, 0, 5, "8:00 AM", 120, "Mount Sutro Forest Loop", "Outdoors", "Cole Valley", "Mount Sutro trailhead", 37.7580, -122.4570, "Free", "A mossy, foggy loop through eucalyptus groves right in the middle of the city."],
+  [80, 0, 6, "9:30 AM", 90, "Café Crossword Club", "Community", "Inner Sunset", "Irving Street café (demo)", 37.7636, -122.4660, "Free", "Team up on the Sunday crossword over lattes and banana bread. Pencils provided, erasers essential."],
+  [81, 0, 6, "2:30 PM", 60, "Japanese Tea Garden Tea Hour", "Wellness", "Golden Gate Park", "Japanese Tea Garden", 37.7701, -122.4703, "$12", "Green tea and rice crackers beside koi ponds and a very photogenic drum bridge."],
+  [82, 0, 6, "11:00 AM", 120, "Museum Sketch Tour", "Art", "Golden Gate Park", "Music Concourse museum (demo)", 37.7715, -122.4687, "$$", "A guided gallery walk with sketch breaks in front of three favorite pieces."],
+  [83, 0, 6, "9:00 AM", 90, "Inner Richmond Bakery Hop", "Food & Drinks", "Inner Richmond", "Clement Street bakeries", 37.7800, -122.4640, "$", "Egg tarts, pineapple buns, and a croissant detour across four neighborhood bakeries."],
+  [84, 0, 6, "4:00 PM", 90, "Russian Hill Views & Crooked Street", "Hidden Gems", "Russian Hill", "Lombard Street", 37.8021, -122.4187, "Free", "Hydrangeas, hidden stairways, and sweeping bay views from the top of the crookedest street."],
+  [85, 0, 6, "8:30 AM", 120, "Baker Beach Tidepool Walk", "Outdoors", "Presidio", "Baker Beach", 37.7936, -122.4836, "Free", "Low-tide exploring with bridge views. Anemones, crabs, and a very good sea breeze."],
+  [86, 1, 5, "3:30 PM", 90, "Fog & Flannel Reading Hour", "Community", "Bernal Heights", "Cortland Avenue bookshop", 37.7395, -122.4155, "Free", "Bring a book, grab a blanket, and read alongside neighbors while the fog rolls over the hill."],
+  [87, 1, 5, "5:30 PM", 90, "Latte Art Throwdown", "Food & Drinks", "Hayes Valley", "Hayes Valley café (demo)", 37.7768, -122.4235, "$", "Baristas battle with milk-foam swans and hearts while the crowd votes with stickers."],
+  [88, 1, 5, "10:30 AM", 120, "Asian Art Museum Saturday", "Art", "Civic Center", "Civic Center museum", 37.7802, -122.4160, "$$", "A gentle tour through jade, ceramics, and contemporary installations, ending with a hands-on brush lesson."],
+  [89, 1, 5, "10:00 AM", 90, "NoPa Brunch & Pastry Flight", "Food & Drinks", "NoPa", "Divisadero Street", 37.7753, -122.4376, "$$", "Ricotta pancakes plus a flight of three mini pastries—because choosing is hard."],
+  [90, 1, 5, "2:30 PM", 120, "Cable Car Joyride & Waterfront Treats", "Hidden Gems", "Fisherman's Wharf", "Hyde Street cable car turnaround", 37.8059, -122.4229, "$", "Hang off the side of a cable car (safely!) and end with hot chocolate by the water."],
+  [91, 1, 5, "11:30 AM", 120, "Batteries to Bluffs Trail", "Outdoors", "Presidio", "Batteries to Bluffs trailhead", 37.7990, -122.4810, "Free", "Steep, wild, and gorgeous: cliffside stairs down to secret beaches below the bridge."],
+  [92, 1, 6, "9:00 AM", 90, "Sunday Pancake Social", "Food & Drinks", "Noe Valley", "24th Street diner (demo)", 37.7510, -122.4330, "$", "Fluffy stacks, a syrup flight, and the coziest booths in Noe Valley."],
+  [93, 1, 6, "3:30 PM", 60, "Quiet Hour at the Conservatory", "Wellness", "Golden Gate Park", "Conservatory of Flowers", 37.7720, -122.4602, "$", "A hushed walk through the warm, misty greenhouse—orchids, giant lily pads, and zero phones."],
+  [94, 1, 6, "4:00 PM", 120, "Ceramics Pop-up Market", "Markets", "Mission District", "Mission warehouse (demo)", 37.7607, -122.4135, "Free", "Mugs, bud vases, and tiny ceramic frogs from twenty local potters."],
+  [95, 1, 6, "4:30 PM", 90, "Sutro Baths Golden Hour", "Outdoors", "Outer Richmond", "Sutro Baths ruins", 37.7804, -122.5138, "Free", "Explore the ocean-side ruins and the little sea cave as the light turns gold."],
+  [96, 1, 6, "9:30 AM", 150, "Crissy Field Bike Loop", "Outdoors", "Marina", "Crissy Field", 37.8030, -122.4560, "$18", "Rent a bike and cruise the flat waterfront path toward the bridge, with a pastry stop at the end."],
+  [97, 1, 6, "11:00 AM", 90, "Rooftop Brunch with a View", "Food & Drinks", "SoMa", "SoMa rooftop (demo)", 37.7860, -122.4000, "$$$", "Mimosas, skyline views, and a brunch spread worthy of its own photoshoot."],
+  [98, 2, 5, "1:00 PM", 60, "Cat Café Cuddle Hour", "Hidden Gems", "Mission District", "Mission cat café (demo)", 37.7640, -122.4215, "$20", "An hour of purring lap cats and oat lattes. Adoptable kitties included."],
+  [99, 2, 5, "4:00 PM", 90, "Tea & Tiny Paintings", "Art", "Japantown", "Japantown studio (demo)", 37.7855, -122.4300, "$30", "Paint a palm-sized watercolor while sipping hojicha—perfect for absolute beginners."],
+  [100, 2, 5, "12:30 PM", 90, "Yerba Buena Gallery Hop", "Art", "SoMa", "Yerba Buena gardens", 37.7853, -122.4025, "Free", "Four galleries, one walking map, and a free gallery-guide sticker sheet."],
+  [101, 2, 5, "8:30 AM", 60, "Dogpatch Croissant Morning", "Food & Drinks", "Dogpatch", "Dogpatch bakery (demo)", 37.7600, -122.3890, "$", "Watch the lamination magic happen, then eat a croissant fresh from the oven."],
+  [102, 2, 5, "7:00 AM", 90, "Twin Peaks Sunrise Photo Walk", "Outdoors", "Twin Peaks", "Twin Peaks summit", 37.7544, -122.4477, "Free", "Catch the city glowing pink at dawn with a pro photographer and a thermos of coffee."],
+  [103, 2, 5, "5:00 PM", 120, "Wharf Seafood Crawl", "Food & Drinks", "Fisherman's Wharf", "Jefferson Street stalls", 37.8080, -122.4177, "$$", "Clam chowder in a bread bowl, crab cocktails, and sea lion serenades."],
+  [104, 2, 6, "1:00 PM", 120, "Slow Sunday Board Games", "Community", "Inner Sunset", "Irving Street game café", 37.7645, -122.4650, "$", "A lazy afternoon of cozy co-op games, grilled cheese, and very competitive cribbage."],
+  [105, 2, 6, "2:00 PM", 120, "Legion of Honor Golden Hour", "Art", "Lincoln Park", "Lincoln Park museum", 37.7845, -122.5008, "$$", "Classic paintings, a dramatic courtyard, and a sunset walk along the cliffs afterward."],
+  [106, 2, 6, "5:30 PM", 90, "Clement Street Noodle Hunt", "Food & Drinks", "Inner Richmond", "Clement Street", 37.7830, -122.4690, "$$", "Hand-pulled noodles, spicy wontons, and a group vote for the slurpiest bowl."],
+  [107, 2, 6, "6:00 PM", 150, "Ocean Beach Bonfire & S'mores", "Outdoors", "Outer Sunset", "Ocean Beach fire rings", 37.7700, -122.5110, "Free", "Toast marshmallows in the fire rings as the waves roll in. Blankets strongly encouraged."],
+  [108, 2, 6, "8:30 AM", 120, "Glen Canyon Creek Hike", "Outdoors", "Glen Park", "Glen Canyon Park", 37.7400, -122.4410, "Free", "A rocky canyon trail with a real creek, wildflowers, and the occasional red-tailed hawk."],
+  [109, 2, 6, "1:00 PM", 120, "Haight Street Vintage Hunt", "Markets", "Haight-Ashbury", "Haight Street", 37.7700, -122.4470, "$$", "Hunt for the perfect seventies jacket across the Haight's best vintage racks."],
+  [110, 3, 5, "3:00 PM", 90, "Fireside Cocoa & Crosswords", "Food & Drinks", "Outer Sunset", "Outer Sunset café (demo)", 37.7630, -122.5000, "$", "A fireplace, a mug of cocoa, and a stack of puzzles. That's the whole plan."],
+  [111, 3, 5, "10:30 AM", 120, "Letterpress Card Workshop", "Art", "Mission District", "Mission print shop (demo)", 37.7590, -122.4150, "$40", "Set lead type by hand and print a stack of greeting cards on a vintage press."],
+  [112, 3, 5, "8:00 AM", 120, "Ferry Plaza Market Breakfast", "Markets", "Embarcadero", "Ferry Plaza", 37.7955, -122.3935, "Free", "Graze the farmers market stalls—peaches, pastries, and the best breakfast burritos by the bay."],
+  [113, 3, 5, "4:30 PM", 90, "Tiled Steps & Ocean Views", "Hidden Gems", "Golden Gate Heights", "16th Avenue Tiled Steps", 37.7563, -122.4733, "Free", "Climb the mosaic stairway and continue to Grandview Park for a 360° sunset."],
+  [114, 3, 5, "12:00 PM", 120, "Embarcadero Waterfront Ride", "Outdoors", "Embarcadero", "Embarcadero promenade", 37.7990, -122.3970, "$20", "A breezy bike ride along the piers, past the Bay Bridge and the ballpark."],
+  [115, 3, 5, "6:00 PM", 120, "Little Italy Dinner & Gelato", "Food & Drinks", "North Beach", "Columbus Avenue", 37.7990, -122.4085, "$$", "Handmade pasta, a candlelit table, and a gelato stroll under the North Beach lights."],
+  [116, 3, 6, "1:30 PM", 90, "Sunday Bookshop & Brew", "Hidden Gems", "Cole Valley", "Cole Street bookshop", 37.7660, -122.4500, "Free", "Browse used paperbacks with a chai in hand in one of the city's sleepiest corners."],
+  [117, 3, 6, "11:30 AM", 120, "Museum Sunday Sketch Session", "Art", "SoMa", "Third Street museum", 37.7857, -122.4011, "$$", "Draw from modern masterpieces with a guided prompt card—no talent required."],
+  [118, 3, 6, "9:30 AM", 90, "Dim Sum & Dumpling Brunch", "Food & Drinks", "Chinatown", "Stockton Street", 37.7950, -122.4060, "$$", "Push-cart dim sum, soup dumplings, and a pot of jasmine tea for the table."],
+  [119, 3, 6, "5:00 PM", 90, "Pier 39 Sea Lions at Sunset", "Hidden Gems", "Fisherman's Wharf", "Pier 39", 37.8087, -122.4098, "Free", "Watch the sea lions bark and flop around as the sky turns cotton-candy pink."],
+  [120, 3, 6, "8:00 AM", 120, "Mount Davidson Summit Hike", "Outdoors", "Miraloma Park", "Mount Davidson", 37.7383, -122.4537, "Free", "A short, steep climb through the forest to the highest point in San Francisco."],
+  // ── Indoor depth so every vibe still works on rainy weekends (fictional demo events) ──
+  [121, 0, 5, "11:00 AM", 90, "Bouldering Basics", "Wellness", "Dogpatch", "Dogpatch climbing gym (demo)", 37.7565, -122.3905, "$25", "Learn to read routes and fall gracefully on squishy mats—rain or shine."],
+  [122, 0, 5, "6:30 PM", 120, "Tiki Night in a Hotel Lagoon", "Nightlife", "Nob Hill", "Nob Hill hotel lounge (demo)", 37.7924, -122.4100, "$$", "Indoor thunderstorms, a floating band, and pineapple everything. Very main character."],
+  [123, 0, 6, "1:00 PM", 150, "Rainforest Dome & Planetarium", "Hidden Gems", "Golden Gate Park", "Music Concourse science museum", 37.7699, -122.4661, "$$$", "Butterflies in a four-story rainforest, a living roof, and a dreamy planetarium show."],
+  [124, 0, 6, "3:30 PM", 90, "Antique Arcade Afternoon", "Hidden Gems", "Fisherman's Wharf", "Pier 45 arcade", 37.8094, -122.4159, "$", "Coin-op fortune tellers and hand-cranked peep shows from a century ago."],
+  [125, 1, 5, "9:00 AM", 90, "Aquarium Tunnel Morning", "Hidden Gems", "Fisherman's Wharf", "Pier 39 aquarium", 37.8087, -122.4098, "$$", "Walk through glass tunnels while sharks and rays glide overhead."],
+  [126, 1, 5, "7:00 PM", 120, "Sky Lounge Sunset Mocktails", "Nightlife", "Union Square", "Union Square sky lounge (demo)", 37.7880, -122.4100, "$$", "Floor-to-ceiling windows, glittering city lights, and a very photogenic mocktail menu."],
+  [127, 1, 6, "2:00 PM", 90, "Indoor Climbing & Smoothies", "Wellness", "Mission District", "Mission climbing gym (demo)", 37.7650, -122.4170, "$25", "Top-rope your first wall, then refuel at the smoothie bar."],
+  [128, 1, 6, "12:30 PM", 90, "Grand Hotel High Tea", "Food & Drinks", "Union Square", "Union Square hotel tea room (demo)", 37.7890, -122.4090, "$$$", "Tiered scones, tiny sandwiches, and pinkies-up elegance under a stained-glass dome."],
+  [129, 2, 5, "10:00 AM", 120, "Science Museum Nature Lab", "Hidden Gems", "Golden Gate Park", "Music Concourse science museum", 37.7699, -122.4661, "$$$", "Albino alligators, a coral reef, and touchable tide pools—nature, but dry."],
+  [130, 2, 5, "2:30 PM", 90, "Beat Poetry Bookstore Tour", "Art", "North Beach", "Columbus Avenue bookstore", 37.7976, -122.4065, "$15", "Climb the creaky stairs of a legendary bookstore and hear the stories of the Beats."],
+  [131, 2, 6, "11:00 AM", 90, "Bouldering Social", "Wellness", "SoMa", "SoMa climbing gym (demo)", 37.7740, -122.4060, "$25", "Friendly problems, chalky high-fives, and a post-climb pretzel."],
+  [132, 2, 6, "4:00 PM", 150, "Movie Palace Sing-Along", "Music", "Castro", "Castro Street movie palace", 37.7620, -122.4348, "$20", "A sing-along screening with a live organist and a very enthusiastic crowd."],
+  [133, 3, 5, "9:30 AM", 120, "Tinkering Studio Morning", "Hidden Gems", "Embarcadero", "Pier 15", 37.8017, -122.3973, "$$", "Build marble runs and wind sculptures in a hands-on maker studio."],
+  [134, 3, 5, "5:30 PM", 90, "Hilltop Sky Bar Views", "Nightlife", "Nob Hill", "Nob Hill sky bar (demo)", 37.7915, -122.4100, "$$", "A 19th-floor lounge with 360° views—the bridges light up right on cue."],
+  [135, 3, 6, "10:30 AM", 90, "Indoor Rock Climbing Intro", "Wellness", "Dogpatch", "Dogpatch climbing gym (demo)", 37.7565, -122.3905, "$25", "A beginner class with harness, shoes, and a patient coach included."],
+  [136, 3, 6, "1:00 PM", 120, "Cozy Cinema Matinee", "Hidden Gems", "Mission District", "Valencia Street cinema", 37.7647, -122.4223, "$15", "A classic double feature with blankets, popcorn, and a very old cinema cat."],
+  [137, 0, 5, "2:00 PM", 120, "Watercolor & Tea Afternoon", "Art", "Hayes Valley", "Hayes Valley studio (demo)", 37.7760, -122.4250, "$35", "Paint a little SF skyline in watercolor while sipping jasmine tea."],
+  [138, 0, 5, "3:30 PM", 60, "Glasshouse Rainforest Walk", "Wellness", "Golden Gate Park", "Conservatory of Flowers", 37.7720, -122.4602, "$", "Humid, green, and blissfully dry: giant ferns and orchids under a glass dome."],
+  [139, 0, 6, "4:00 PM", 90, "Indoor Surf Session", "Wellness", "SoMa", "SoMa surf simulator (demo)", 37.7750, -122.4040, "$40", "Catch an endless wave on a surf simulator—wetsuits provided, sharks not included."],
+  [140, 1, 5, "1:00 PM", 120, "Stained Glass Mini Workshop", "Art", "Mission District", "Mission glass studio (demo)", 37.7620, -122.4180, "$45", "Cut, foil, and solder a tiny suncatcher to hang in your window."],
+  [141, 1, 5, "6:00 PM", 90, "Climbing Night & Pizza", "Wellness", "Dogpatch", "Dogpatch climbing gym (demo)", 37.7565, -122.3905, "$25", "An after-dark climbing session that ends, as all good climbs do, with pizza."],
+  [142, 1, 6, "11:00 AM", 120, "Printmaking Open Studio", "Art", "Dogpatch", "Dogpatch print studio (demo)", 37.7550, -122.3895, "$30", "Carve a linocut stamp and print a set of postcards to mail to friends."],
+  [143, 1, 6, "4:00 PM", 90, "Jellyfish Gallery Visit", "Hidden Gems", "Fisherman's Wharf", "Pier 39 aquarium", 37.8087, -122.4098, "$$", "Glowing moon jellies drifting in the dark—oddly the most calming thing in the city."],
+  [144, 2, 5, "7:00 PM", 90, "Bouldering After Dark", "Wellness", "SoMa", "SoMa climbing gym (demo)", 37.7740, -122.4060, "$25", "Late-night climbing with a DJ, chalk clouds, and new friends."],
+  [145, 2, 6, "10:00 AM", 120, "Knitting & Cocoa Corner", "Community", "Noe Valley", "24th Street yarn shop", 37.7515, -122.4320, "Free", "Learn a scarf stitch with cocoa in hand in the coziest yarn shop around."],
+  [146, 2, 6, "1:30 PM", 120, "Exploratorium Sunday Lab", "Hidden Gems", "Embarcadero", "Pier 15", 37.8017, -122.3973, "$$", "Fog bridges, wave tanks, and a tactile dome—the outdoors, reimagined indoors."],
+  [147, 3, 5, "1:00 PM", 90, "Holiday Cookie Decorating", "Food & Drinks", "Bernal Heights", "Cortland Avenue bakery", 37.7390, -122.4160, "$25", "Ice a tray of gingerbread SF landmarks and take them home in a cute box."],
+  [148, 3, 5, "3:00 PM", 90, "Holiday Climbing Jam", "Wellness", "Mission District", "Mission climbing gym (demo)", 37.7650, -122.4170, "$25", "Festive routes, ugly-sweater bonus points, and hot cider at the top."],
+  [149, 3, 6, "3:00 PM", 120, "Ramen Pop-up & Zine Fair", "Food & Drinks", "Mission District", "Mission community hall (demo)", 37.7610, -122.4190, "$$", "Slurp limited-edition ramen while browsing tables of handmade zines."],
+  [150, 3, 6, "6:00 PM", 90, "Indoor Ice Rink Spin", "Hidden Gems", "SoMa", "Yerba Buena ice rink", 37.7840, -122.4020, "$20", "Twirl (or wobble) around the indoor rink under twinkly lights."],
+  [151, 2, 6, "10:00 AM", 120, "Pottery Wheel Drop-in", "Art", "Mission District", "Mission clay studio (demo)", 37.7605, -122.4150, "$40", "Get your hands muddy on the wheel and throw a (slightly wobbly) bowl."],
 ]
+
+export type Setting = EventItem["setting"]
+export type VibeKey = "cozy" | "artsy" | "foodie" | "main" | "outdoorsy"
+
+const DEFAULT_SETTING: Record<Category, Setting> = {
+  "Food & Drinks": "indoor",
+  Music: "indoor",
+  Art: "indoor",
+  Outdoors: "outdoor",
+  Nightlife: "indoor",
+  Markets: "outdoor",
+  Wellness: "indoor",
+  Community: "indoor",
+  "Hidden Gems": "indoor",
+}
+const ids = (...n: number[]) => n
+/** Where each event happens, when it differs from its category default. */
+const SETTING_OVERRIDES: Record<Setting, number[]> = {
+  outdoor: ids(8, 10, 17, 18, 21, 22, 26, 29, 31, 34, 35, 36, 42, 43, 49, 51, 56, 61, 63, 66, 67, 78, 81, 84, 90, 113, 119),
+  indoor: ids(46, 94, 109),
+}
+/** Hand-tagged vibe fits (in addition to category-based affinity). */
+const VIBE_TAGS: Record<VibeKey, number[]> = {
+  cozy: ids(2, 4, 11, 18, 33, 37, 40, 52, 59, 73, 74, 80, 81, 83, 86, 87, 92, 93, 98, 99, 104, 110, 116, 124, 128, 130, 136, 137, 138, 140, 145, 147),
+  artsy: ids(4, 12, 15, 24, 31, 35, 40, 46, 55, 58, 59, 75, 82, 88, 94, 99, 100, 105, 109, 111, 117, 130, 133, 137, 140, 142, 146, 149, 151),
+  foodie: ids(2, 7, 9, 20, 26, 33, 38, 50, 53, 66, 70, 74, 76, 83, 87, 89, 92, 97, 101, 103, 106, 112, 115, 118, 128, 147, 149),
+  main: ids(1, 3, 6, 8, 16, 25, 27, 32, 43, 44, 47, 48, 60, 63, 77, 78, 84, 90, 95, 97, 102, 105, 107, 113, 115, 119, 122, 123, 124, 125, 126, 128, 130, 132, 134, 136, 139, 143, 150),
+  outdoorsy: ids(1, 5, 10, 14, 17, 29, 32, 45, 47, 49, 61, 65, 67, 77, 79, 85, 91, 95, 96, 102, 107, 108, 114, 120, 121, 123, 125, 127, 129, 131, 133, 135, 138, 139, 141, 143, 144, 146, 148, 150),
+}
+const settingOf = (id: number, category: Category): Setting =>
+  SETTING_OVERRIDES.outdoor.includes(id)
+    ? "outdoor"
+    : SETTING_OVERRIDES.indoor.includes(id)
+      ? "indoor"
+      : DEFAULT_SETTING[category]
+const vibesOf = (id: number) =>
+  (Object.keys(VIBE_TAGS) as VibeKey[]).filter((k) => VIBE_TAGS[k].includes(id))
 
 const priceLevelOf = (price: string): EventItem["priceLevel"] => {
   if (/free/i.test(price)) return 0
@@ -181,6 +299,8 @@ export function buildEvents(today = new Date()): EventItem[] {
         description,
         lat,
         lng,
+        setting: settingOf(id, category),
+        vibes: vibesOf(id),
       }
       return { ...ev, distance: `${formatMiles(distanceFromOrigin(ev))} away` }
     })

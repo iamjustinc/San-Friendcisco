@@ -46,6 +46,10 @@ export type EventItem = LatLng & {
   color: string
   image: string
   description: string
+  /** Whether the event mostly happens indoors or outdoors (drives weather advice). */
+  setting: "indoor" | "outdoor"
+  /** Vibes this event was hand-tagged for. */
+  vibes: ("cozy" | "artsy" | "foodie" | "main" | "outdoorsy")[]
   /** Straight-line distance label from the reference point, e.g. "~1.2 mi away". */
   distance: string
 }

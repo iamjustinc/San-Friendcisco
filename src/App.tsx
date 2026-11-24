@@ -167,7 +167,17 @@ export default function App() {
             />
           }
         />
-        <Route path={PATHS.friends} element={<Friends notify={notify} />} />
+        <Route
+          path={PATHS.friends}
+          element={
+            <Friends
+              notify={notify}
+              plannedIds={planned}
+              addToPlan={addToPlan}
+              openEvent={openEvent}
+            />
+          }
+        />
         <Route path={PATHS.map} element={<MapPage openEvent={openEvent} />} />
         <Route
           path={PATHS.profile}
