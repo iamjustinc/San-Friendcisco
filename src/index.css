@@ -1297,7 +1297,9 @@ h1, h2, h3 {
 .map-canvas { background: #fff9f0; background-image: none; }
 .map-canvas:after { display: none; }
 .sf-map { position: absolute; inset: 0; }
-.sf-map-canvas { position: absolute; inset: 0; }
+/* Higher specificity than maplibre-gl.css (which loads later with the lazy map chunk). */
+.sf-map .sf-map-canvas,
+.sf-map .sf-map-canvas.maplibregl-map { position: absolute; inset: 0; }
 .sf-map .maplibregl-canvas { outline: none; }
 .sf-map .maplibregl-ctrl-group {
   border: 2px solid var(--line);
