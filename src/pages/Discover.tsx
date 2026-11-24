@@ -6,7 +6,7 @@ import { SORT_KEYS, type SortKey, filterEvents } from "@/lib/filterEvents"
 import { Button } from "@/components/Button"
 import { EventCard } from "@/components/EventCard"
 import { Icon } from "@/components/Icon"
-import { PixelPal } from "@/components/PixelPal"
+import { Mascot } from "@/components/Mascot"
 import { ORIGIN } from "@/lib/geo"
 import { toISODate } from "@/lib/dates"
 import { forecastFor, useForecast } from "@/lib/weather"
@@ -62,7 +62,9 @@ export function Discover({
             <small>{today ? `Today in SF · ☂ ${today.precip ?? "–"}%` : "Live forecast by Open-Meteo"}</small>
           </div>
         </div>
-        <PixelPal />
+        <span className="intro-mascot">
+          <Mascot state="wave" once scale={3} label="Pip, the San Friendcisco explorer, waving hello" />
+        </span>
       </section>
       <div className="mobile-sf-scene" aria-hidden="true">
         <span className="mobile-sun">⌣</span>
@@ -170,7 +172,7 @@ export function Discover({
         </div>
       ) : (
         <div className="empty">
-          <span>☁</span>
+          <Mascot state="think" mood="curious" scale={4} />
           <h2>No tiny adventures found</h2>
           <p>Try another day, neighborhood, or category.</p>
           <Button

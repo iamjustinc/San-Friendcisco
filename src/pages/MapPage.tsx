@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { upcomingEvents } from "@/data/events"
 import { Icon } from "@/components/Icon"
+import { Mascot } from "@/components/Mascot"
 import { SFMap } from "@/components/LazySFMap"
 import { DATE_FILTERS, type DateFilter } from "@/lib/dates"
 import { filterEvents } from "@/lib/filterEvents"
@@ -82,7 +83,7 @@ export function MapPage({ openEvent }: { openEvent: (id: number) => void }) {
           ))}
           {visible.length === 0 && (
             <div className="map-empty">
-              <span>☁</span>
+              <Mascot state="think" mood="curious" scale={2} />
               <b>No adventures here yet</b>
               <small>Try another day or a different search.</small>
             </div>

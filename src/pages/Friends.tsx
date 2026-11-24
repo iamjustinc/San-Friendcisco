@@ -3,16 +3,20 @@ import { upcomingEvents } from "@/data/events"
 import { weekendDayEvents } from "@/lib/recommend"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
-import { PixelPal } from "@/components/PixelPal"
 import { RsvpInbox } from "@/components/RsvpInbox"
 import { absoluteUrl, copyText } from "@/lib/share"
+import { shareLink } from "@/lib/sharePlan"
+import { type Plan } from "@/lib/plan"
+import { toISODate, upcomingWeekend } from "@/lib/dates"
 
 export function Friends({
+  plan,
   notify,
   plannedIds,
   addToPlan,
   openEvent,
 }: {
+  plan: Plan
   notify: (m: string) => void
   plannedIds: number[]
   addToPlan: (id: number) => void
@@ -28,10 +32,17 @@ export function Friends({
     Object.fromEntries(people.map((p) => [p.n, p.s])),
   )
   const [inviteOpen, setInviteOpen] = useState(false)
+  const weekendLink = () => {
+    const { saturday, sunday } = upcomingWeekend()
+    const days = Object.fromEntries(
+      [toISODate(saturday), toISODate(sunday)].filter((d) => (plan[d] ?? []).length).map((d) => [d, plan[d]]),
+    )
+    return Object.keys(days).length ? shareLink(days, "Maya") : absoluteUrl("/weekend")
+  }
   const [inviteEmail, setInviteEmail] = useState("")
   const [inviteNote, setInviteNote] = useState("")
   const sendInvite = () => {
-    const body = `${inviteNote || "Come make weekend magic with me!"}\n\n${absoluteUrl("/weekend")}`
+    const body = `${inviteNote || "Come make weekend magic with me!"}\n\n${weekendLink()}`
     window.location.href = `mailto:${encodeURIComponent(inviteEmail)}?subject=${encodeURIComponent("A little San Friendcisco adventure")}&body=${encodeURIComponent(body)}`
     setInviteOpen(false)
     notify("Opening your email app with the invite…")
@@ -47,7 +58,6 @@ export function Friends({
           <p>Dream up little adventures, send them around, and see who’s in.</p>
         </div>
         <Button onClick={() => setInviteOpen(true)}>+ Invite a Friend</Button>
-        <PixelPal kind="friend" />
       </section>
       <RsvpInbox
         notify={notify}
@@ -126,8 +136,8 @@ export function Friends({
             className="copy-link"
             onClick={async () =>
               notify(
-                (await copyText(absoluteUrl("/friends")))
-                  ? "Link copied! (Shared plans sync in a later update.)"
+                (await copyText(weekendLink()))
+                  ? "Weekend plan link copied—send it to the crew ♡"
                   : "Couldn't reach your clipboard",
               )
             }
@@ -135,7 +145,7 @@ export function Friends({
             <Icon name="share" />
             <span>
               <b>Share this plan</b>
-              <small>Copies a link to this page</small>
+              <small>Friends can preview it and add it to theirs</small>
             </span>
             <b>Copy</b>
           </button>

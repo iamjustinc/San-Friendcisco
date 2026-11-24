@@ -1,6 +1,7 @@
 import type { Page } from "@/types"
 import { events, photos } from "@/data/events"
 import { Button } from "@/components/Button"
+import { Mascot } from "@/components/Mascot"
 
 export function Profile({
   saved,
@@ -69,7 +70,7 @@ export function Profile({
             </div>
           ) : (
             <div className="saved-empty">
-              <span>♡</span>
+              <Mascot state="wave" once scale={2} />
               <div>
                 <h3>Your keepsake box is empty</h3>
                 <p>Heart an event and it’ll wait right here.</p>

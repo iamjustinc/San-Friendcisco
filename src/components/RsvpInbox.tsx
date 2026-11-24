@@ -5,6 +5,7 @@ import { INVITATIONS, type Invitation, type RsvpStatus, friendColor } from "@/da
 import { useStoredState } from "@/hooks"
 import { toISODate } from "@/lib/dates"
 import { isWeekendDate } from "@/lib/plan"
+import { Mascot } from "./Mascot"
 
 type Resolved = Invitation & { event: EventItem; status: RsvpStatus }
 
@@ -163,7 +164,9 @@ export function RsvpInbox({
         </div>
       ) : (
         <div className="invite-banner is-done">
-          <span className="mail-art">♡</span>
+          <span className="mail-art is-mascot">
+            <Mascot state="celebrate" once then="idle" scale={2} label="Pip cheering" />
+          </span>
           <div>
             <span className="eyebrow">INBOX ZERO</span>
             <h3>You're all caught up!</h3>
@@ -193,7 +196,10 @@ export function RsvpInbox({
             ))}
           </div>
         ) : (
-          <p className="rsvp-empty">Say yes to an invitation and it'll land here with your crew.</p>
+          <div className="rsvp-empty">
+            <Mascot state="wave" once scale={2} />
+            <p>Say yes to an invitation and it'll land here with your crew.</p>
+          </div>
         )}
       </section>
 

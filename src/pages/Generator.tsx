@@ -8,6 +8,7 @@ import { parseClock } from "@/lib/time"
 import { formatMiles, pathMiles, straightLineMiles } from "@/lib/geo"
 import { formatDuration } from "@/lib/time"
 import { Button } from "@/components/Button"
+import { Mascot } from "@/components/Mascot"
 
 export function Generator({
   savePlan,
@@ -151,7 +152,7 @@ export function Generator({
             >
               {loading ? (
                 <>
-                  <span className="walking">♟</span> Finding tiny adventures...
+                  <Mascot state="walk" scale={1} label="Loading" /> Finding tiny adventures...
                 </>
               ) : (
                 <>

@@ -15,7 +15,7 @@ import {
 import { formatDuration, parseClock } from "@/lib/time"
 import { VIBES, type VibeId, vibeById } from "@/lib/vibes"
 import { type DayForecast, type ForecastState, isRough } from "@/lib/weather"
-import { PixelPal } from "./PixelPal"
+import { Mascot, type MascotMood } from "./Mascot"
 import { PixelSkyline, PixelSprite } from "./PixelSprite"
 import { WEATHER_TIP, WeatherMini } from "./WeatherReport"
 
@@ -26,6 +26,16 @@ const BUDGETS = [
   { level: 3, label: "Any" },
 ]
 const INTEREST_OPTIONS = ALL_CATEGORIES.filter((c): c is Category => c !== "All")
+
+/** Pip's mood on the skyline reacts to the selected vibe. */
+const VIBE_MOOD: Record<VibeId, MascotMood> = {
+  cozy: "sleepy",
+  artsy: "curious",
+  foodie: "happy",
+  main: "wink",
+  outdoorsy: "happy",
+  surprise: "surprised",
+}
 
 const shortTime = (t: string) => {
   const [hm, ap] = t.split(" ")
@@ -147,8 +157,10 @@ export function VibePlanner({
       {/* ── Header: pixel SF + title + weather ───────────────── */}
       <header className="vp-head">
         <PixelSkyline />
-        <span className="vp-walker">
-          <PixelPal kind="walker" />
+        <span className="vp-walker" aria-hidden="true">
+          <span className="vp-walker-track" key={vibe}>
+            <Mascot state="celebrate" once then="walk" mood={VIBE_MOOD[vibe]} scale={2} />
+          </span>
         </span>
         <div className="vp-title">
           <span className="eyebrow">1 · WEEKEND VIBE</span>
@@ -320,9 +332,7 @@ export function VibePlanner({
         {suggestions.length === 0 ? (
           <div className="vp-empty">
             <span className="vp-empty-art" aria-hidden="true">
-              <PixelSprite category="Wellness" size={44} />
-              <i>z</i>
-              <i>z</i>
+              <Mascot state="sleep" mood="sleepy" scale={2} />
             </span>
             <div>
               <b>Nothing matches this combo… yet</b>

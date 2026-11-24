@@ -7,6 +7,7 @@ import type { VibeId } from "@/lib/vibes"
 import { forecastFor, isRough, useForecast } from "@/lib/weather"
 import { formatMiles, straightLineMiles } from "@/lib/geo"
 import { copyText } from "@/lib/share"
+import { shareLink } from "@/lib/sharePlan"
 import { addDays, formatLongDate, formatRange, fromISODate, toISODate } from "@/lib/dates"
 import { formatDuration } from "@/lib/time"
 import {
@@ -23,7 +24,7 @@ import {
 } from "@/lib/plan"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
-import { PixelPal } from "@/components/PixelPal"
+import { Mascot } from "@/components/Mascot"
 
 type Draft = { key?: string; title: string; time: string; durationMins: number }
 const EMPTY_DRAFT: Draft = { title: "", time: "12:00", durationMins: 60 }
@@ -117,20 +118,15 @@ export function Planner({
   }
 
   const sharePlan = async () => {
-    const lines = [
-      [satISO, "Saturday"],
-      [sunISO, "Sunday"],
-    ].flatMap(([iso, label]) => [
-      `${label} (${formatLongDate(fromISODate(iso))}):`,
-      ...stopsFor(plan, iso).map(
-        (s) =>
-          `  ${s.time} · ${s.title}${s.event ? ` (${s.event.neighborhood})` : ""}`,
-      ),
-    ])
-    const ok = await copyText(
-      `My San Friendcisco weekend (sample listings)\n${lines.join("\n")}`,
+    const days = Object.fromEntries(
+      [satISO, sunISO].filter((iso) => (plan[iso] ?? []).length).map((iso) => [iso, plan[iso]]),
     )
-    notify(ok ? "Weekend plan copied—paste it anywhere!" : "Couldn't reach your clipboard")
+    if (!Object.keys(days).length) {
+      notify("Add a stop first—then there's something to share!")
+      return
+    }
+    const ok = await copyText(shareLink(days, "Maya"))
+    notify(ok ? "Plan link copied—friends can open it and add it to theirs ♡" : "Couldn't reach your clipboard")
   }
 
   const switchWeekend = (delta: number) => {
@@ -151,7 +147,6 @@ export function Planner({
           <p>Line up your adventures—we'll keep the timing honest.</p>
         </div>
         <div className="planner-actions">
-          <PixelPal kind="artist" />
           <Button variant="secondary" onClick={sharePlan} className="share-btn">
             <Icon name="share" /> Share
           </Button>
@@ -233,10 +228,19 @@ export function Planner({
               </button>
             ))}
           </div>
+          {count >= 3 && (
+            <div className="day-complete" key={`done-${dateISO}`}>
+              <Mascot state="celebrate" once then="idle" scale={2} />
+              <span>
+                <b>{dayLabel} is complete!</b>
+                <small>{count} little adventures lined up ✦</small>
+              </span>
+            </div>
+          )}
           <div className="timeline">
             {count === 0 && !draft ? (
               <div className="timeline-empty">
-                <span>☁</span>
+                <Mascot state="sleep" mood="sleepy" scale={3} />
                 <h3>A whole day of possibility</h3>
                 <p>Add a tiny adventure to start your story.</p>
                 <Button onClick={() => navigate("discover")}>
@@ -427,6 +431,15 @@ export function Planner({
         <aside className="weekend-progress">
           <div className="progress-art">
             <span>☀</span>
+            <span className="progress-mascot" key={count >= 3 ? "done" : "wip"}>
+              {count >= 3 ? (
+                <Mascot state="celebrate" once then="idle" scale={3} label="Pip celebrating a full day" />
+              ) : count === 0 ? (
+                <Mascot state="sleep" mood="sleepy" scale={3} />
+              ) : (
+                <Mascot mood="curious" scale={3} />
+              )}
+            </span>
             <div className="tiny-city">
               ▥ ▦ ▤ <i>▰</i>
             </div>

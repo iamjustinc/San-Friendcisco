@@ -25,6 +25,8 @@ import { Generator } from "@/pages/Generator"
 import { Friends } from "@/pages/Friends"
 import { MapPage } from "@/pages/MapPage"
 import { Profile } from "@/pages/Profile"
+import { MascotGallery } from "@/pages/MascotGallery"
+import { SharedPlan } from "@/pages/SharedPlan"
 
 /** Resolves /events/:id to a sample event, or redirects to Discover. */
 function EventRoute({ children }: { children: (e: EventItem) => ReactNode }) {
@@ -171,6 +173,7 @@ export default function App() {
           path={PATHS.friends}
           element={
             <Friends
+              plan={plan}
               notify={notify}
               plannedIds={planned}
               addToPlan={addToPlan}
@@ -185,6 +188,19 @@ export default function App() {
             <Profile saved={saved} openEvent={openEvent} navigate={navigate} />
           }
         />
+        <Route
+          path="/shared"
+          element={
+            <SharedPlan
+              plan={plan}
+              setPlan={setPlan}
+              navigate={navigate}
+              openEvent={openEvent}
+              notify={notify}
+            />
+          }
+        />
+        {import.meta.env.DEV && <Route path="/__mascot" element={<MascotGallery />} />}
         <Route path="*" element={<Navigate to={PATHS.home} replace />} />
       </Routes>
       <MobileNav page={page} navigate={navigate} />
