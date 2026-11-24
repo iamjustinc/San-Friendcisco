@@ -1290,3 +1290,233 @@ h1, h2, h3 {
     border-radius: 5px 5px 0 0;
   }
 }
+
+/* ───────────────────────────────────────────────────────────
+   Real map (MapLibre) — shared by the Map page and event details
+   ─────────────────────────────────────────────────────────── */
+.map-canvas { background: #fff9f0; background-image: none; }
+.map-canvas:after { display: none; }
+.sf-map { position: absolute; inset: 0; }
+.sf-map-canvas { position: absolute; inset: 0; }
+.sf-map .maplibregl-canvas { outline: none; }
+.sf-map .maplibregl-ctrl-group {
+  border: 2px solid var(--line);
+  border-radius: 3px 3px 10px 3px;
+  box-shadow: 3px 3px 0 var(--line);
+  overflow: hidden;
+  background: var(--paper, #fffdf8);
+}
+.sf-map .maplibregl-ctrl-group button { width: 34px; height: 34px; }
+.sf-map .maplibregl-ctrl-group button + button { border-top: 1.5px solid var(--line); }
+.sf-map .maplibregl-ctrl-attrib { font: 10px 'DM Sans', sans-serif; background: rgba(255, 249, 240, .85); }
+.sf-map .maplibregl-cooperative-gesture-screen {
+  font: 600 14px 'Fredoka', sans-serif;
+  background: rgba(56, 52, 71, .55);
+}
+
+/* Event pin: a chunky pastel badge with a pixel tail. */
+.sf-pin {
+  --pin: var(--pink);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 38px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(2px 2px 0 var(--line));
+  transition: transform .15s ease, filter .15s ease;
+}
+.sf-pin-face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--line);
+  border-radius: 4px 4px 4px 12px;
+  background: var(--pin);
+  color: var(--plum);
+  font: 700 17px/1 'Pixelify Sans', 'DM Sans', sans-serif;
+  image-rendering: pixelated;
+}
+.sf-pin-tail {
+  width: 10px;
+  height: 10px;
+  margin-top: -6px;
+  background: var(--pin);
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  transform: rotate(45deg);
+}
+.sf-pin:hover,
+.sf-pin:focus-visible { transform: translateY(-3px); z-index: 2; }
+.sf-pin:focus-visible { outline: none; }
+.sf-pin:focus-visible .sf-pin-face { outline: 3px solid var(--lavender); outline-offset: 2px; }
+.sf-pin.is-selected {
+  z-index: 3;
+  transform: scale(1.22) translateY(-2px);
+  filter: drop-shadow(3px 3px 0 var(--line)) drop-shadow(0 0 0 var(--pink));
+  animation: pin-hop .6s steps(3, end) 1;
+}
+.sf-pin.is-selected .sf-pin-face { box-shadow: inset 0 -4px 0 rgba(56, 52, 71, .12), 0 0 0 4px #fff; }
+@keyframes pin-hop { 40% { margin-top: -8px; } }
+
+/* Cluster: a little stack of collectible cards. */
+.sf-cluster {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  border-radius: 4px 4px 14px 4px;
+  background: #fff;
+  color: var(--plum);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--lavender), 6px 6px 0 var(--line);
+  transition: transform .15s ease;
+}
+.sf-cluster b { font: 700 17px/1 'Fredoka', 'DM Sans', sans-serif; }
+.sf-cluster small { font: 600 8px/1.2 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .06em; }
+.sf-cluster:hover { transform: translate(-1px, -2px); }
+
+.sf-map-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  background: #fff9f0;
+  padding: 20px;
+}
+.sf-map-fallback span { font-size: 30px; }
+.sf-map-fallback small { color: #77717b; max-width: 260px; }
+
+/* Map page sidebar additions */
+.map-date-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+}
+.map-date-chips button {
+  flex: none;
+  border: 1.5px solid var(--line);
+  border-radius: 3px 3px 9px 3px;
+  background: #fff;
+  padding: 6px 10px;
+  font: 500 11px 'Pixelify Sans', 'DM Sans', sans-serif;
+  color: var(--plum);
+}
+.map-date-chips button.active { background: var(--pink); box-shadow: 2px 2px 0 var(--line); }
+.map-list { max-height: calc(100vh - 340px); }
+.map-empty { display: grid; justify-items: center; gap: 4px; padding: 30px 10px; text-align: center; }
+.map-empty span { font-size: 26px; }
+.map-empty small { color: #77717b; }
+
+/* Selected-event preview card: floating on desktop, bottom sheet on mobile. */
+.map-card-mobile {
+  display: grid;
+  position: absolute;
+  z-index: 6;
+  left: 20px;
+  bottom: 22px;
+  width: min(380px, calc(100% - 40px));
+  grid-template-columns: 85px 1fr 38px;
+  gap: 12px;
+  align-items: center;
+  border: 2px solid var(--line);
+  background: #fff;
+  padding: 9px;
+  box-shadow: 5px 5px 0 var(--pink);
+  animation: card-rise .28s ease both;
+}
+.map-card-mobile img { width: 85px; height: 80px; object-fit: cover; border-radius: 10px; }
+.map-card-mobile small { font: 9px 'DM Mono', monospace; color: #b54c75; text-transform: uppercase; }
+.map-card-mobile h3 { font-size: 16px; margin: 5px 0; }
+.map-card-mobile p { font-size: 11px; color: #777; }
+.map-card-mobile > button:not(.map-card-close) {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 2px 2px 0 var(--line);
+}
+.map-card-close {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--line);
+}
+.map-label { left: 20px; right: auto; top: 16px; bottom: auto; border-radius: 3px 3px 9px 3px; }
+.map-card-mobile ~ .map-label { display: none; }
+
+/* Event-detail mini map */
+.map-mini { height: 240px; background: #fff9f0; isolation: isolate; }
+.map-mini > .map-mini-caption { z-index: 3; box-shadow: 3px 3px 0 var(--line); pointer-events: none; }
+
+@media (max-width: 900px) {
+  .map-sidebar .map-date-chips { display: flex; pointer-events: auto; margin-top: 10px; }
+  .map-sidebar .map-date-chips button { box-shadow: 2px 2px 0 var(--line); }
+  .map-card-mobile { left: 14px; right: 14px; width: auto; bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .map-label { display: none; }
+  .sf-map .maplibregl-ctrl-top-right { top: 118px; }
+  .sf-pin { width: 44px; height: 52px; }
+  .sf-pin-face { width: 40px; height: 40px; font-size: 19px; }
+  .map-mini { height: 210px; }
+}
+
+/* ───────────────────────────────────────────────────────────
+   My Weekend header: keep Share visible and clickable
+   (the sprite used to be absolutely positioned on top of it)
+   ─────────────────────────────────────────────────────────── */
+.planner-actions { align-items: flex-end; position: relative; z-index: 4; }
+.planner-actions .pixel-pal {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  margin-right: 4px;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .planner-title .planner-actions .btn-secondary.share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    padding: 0;
+  }
+  .planner-title .planner-actions .share-btn:after { content: none; }
+  .planner-title .planner-actions .share-btn .icon { width: 20px; height: 20px; }
+  .planner-actions .pixel-pal { transform: scale(.82); transform-origin: bottom center; margin-right: 0; }
+}
+@media (max-width: 600px) {
+  .planner-actions .pixel-pal { display: none; }
+}
+.planner-actions .btn { white-space: nowrap; }
+.map-mini > div.map-mini-caption:last-child { top: 12px; bottom: auto; left: 12px; }
+.sf-marker { z-index: 1; }
+.sf-marker:hover, .sf-marker:focus-within { z-index: 3; }
+.sf-marker.is-selected { z-index: 4; }
+@media (max-width: 900px) {
+  /* The map's mobile header is invisible; don't let it blur or block the search box. */
+  .page-map .topbar { pointer-events: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .page-map .topbar > * { pointer-events: auto; }
+}
