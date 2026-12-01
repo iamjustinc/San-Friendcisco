@@ -62,7 +62,7 @@ function useTopic(topic: "notices" | "events", cb: () => void) {
 const DEMO_FALLBACK: Notice[] = DEMO_NOTICES.map((n, i) => ({
   ...n,
   id: `demo-${i}`,
-  createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
+  createdAt: new Date(Date.now() - i * 60_000).toISOString(),
   demo: true,
 }))
 
