@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Navigate,
   Route,
@@ -27,6 +27,9 @@ import { MapPage } from "@/pages/MapPage"
 import { Profile } from "@/pages/Profile"
 import { MascotGallery } from "@/pages/MascotGallery"
 import { SharedPlan } from "@/pages/SharedPlan"
+import { Staff } from "@/pages/Staff"
+import { type Override, syncItinerary, useEventChanges } from "@/lib/api"
+import { applyChanges, normalizePlan } from "@/lib/eventChanges"
 
 /** Resolves /events/:id to a sample event, or redirects to Discover. */
 function EventRoute({ children }: { children: (e: EventItem) => ReactNode }) {
@@ -54,6 +57,28 @@ export default function App() {
   const [saved, setSaved] = useStoredState<number[]>("sf-saved", [2, 6])
   const [plan, setPlan] = useStoredState<Plan>("sf-plan-v2", initialPlan())
   const planned = plannedEventIds(plan)
+  const [, setScheduleVersion] = useState(0)
+
+  // Planner schedule changes → update events, move itinerary items, re-render
+  useEventChanges(
+    useCallback(
+      (changes: Record<string, Override>) => {
+        if (!applyChanges(changes)) return
+        setScheduleVersion((v) => v + 1)
+        setPlan((p) => normalizePlan(p))
+      },
+      [setPlan],
+    ),
+  )
+  // Keep the server's copy of this itinerary current so schedule-change
+  // emails reach the right people (quietly; removal handles its own errors).
+  const plannedKey = [...planned].sort((a, b) => a - b).join(",")
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      syncItinerary(plannedKey ? plannedKey.split(",").map(Number) : []).catch(() => {})
+    }, 800)
+    return () => window.clearTimeout(t)
+  }, [plannedKey])
   const [toast, setToast] = useState("")
   const toastTimer = useRef<number | undefined>(undefined)
 
@@ -200,6 +225,7 @@ export default function App() {
             />
           }
         />
+        <Route path="/staff" element={<Staff notify={notify} />} />
         {import.meta.env.DEV && <Route path="/__mascot" element={<MascotGallery />} />}
         <Route path="*" element={<Navigate to={PATHS.home} replace />} />
       </Routes>

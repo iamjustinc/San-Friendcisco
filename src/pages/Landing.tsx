@@ -5,6 +5,9 @@ import { Button } from "@/components/Button"
 import { CityWorld } from "@/components/CityWorld"
 import { Icon } from "@/components/Icon"
 import { Logo } from "@/components/Logo"
+import { CityBulletin, UrgentBanner } from "@/components/CityBulletin"
+import { useNotices } from "@/lib/api"
+import { Link } from "react-router-dom"
 
 export function Landing({
   navigate,
@@ -18,8 +21,10 @@ export function Landing({
     (e) => e.dateISO >= from && e.dateISO <= to,
   )
   const previews = (weekend.length >= 3 ? weekend : upcomingEvents).slice(0, 3)
+  const { notices, error } = useNotices()
   return (
     <main className="landing">
+      <UrgentBanner notices={notices} />
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow">
@@ -56,6 +61,7 @@ export function Landing({
         </div>
         <CityWorld />
       </section>
+      <CityBulletin notices={notices} error={error} />
       <section className="benefits">
         <div>
           <span className="benefit-icon pink">⌕</span>
@@ -113,7 +119,9 @@ export function Landing({
       <footer>
         <Logo onClick={() => scrollTo({ top: 0, behavior: "smooth" })} />
         <p>Your city. Your people. Your next adventure.</p>
-        <span>Made with ♡ in San Francisco</span>
+        <span>
+          Made with ♡ in San Francisco · <Link to="/staff">City staff</Link>
+        </span>
       </footer>
     </main>
   )

@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { getChange } from "@/lib/eventChanges"
+import { getNotifyEmail, setNotifyEmail, syncItinerary } from "@/lib/api"
 import type { EventItem, Page } from "@/types"
 import { useStoredState } from "@/hooks"
 import { VibePlanner } from "@/components/VibePlanner"
@@ -20,6 +22,7 @@ import {
   itemKey,
   overlappingKeys,
   plannableWeekends,
+  plannedEventIds,
   stopsFor,
 } from "@/lib/plan"
 import { Button } from "@/components/Button"
@@ -88,9 +91,50 @@ export function Planner({
   const setDayItems = (fn: (items: PlanItem[]) => PlanItem[]) =>
     setPlan((p) => ({ ...p, [dateISO]: fn(p[dateISO] ?? []) }))
 
-  const remove = (stop: Stop) => {
-    setDayItems((items) => items.filter((i) => itemKey(i) !== stop.key))
-    notify(`Removed ${stop.title}`)
+  /**
+   * Optimistic remove: the card disappears at once, then the change is saved
+   * (this device + the server copy used for schedule-change emails). If either
+   * save fails, the event comes back with an error message.
+   */
+  const remove = async (stop: Stop) => {
+    const iso = dateISO
+    const before = plan[iso] ?? []
+    const index = before.findIndex((i) => itemKey(i) === stop.key)
+    const nextPlan = { ...plan, [iso]: before.filter((i) => itemKey(i) !== stop.key) }
+    setPlan(nextPlan)
+    setRemoveError("")
+    try {
+      localStorage.setItem("sf-plan-v2", JSON.stringify(nextPlan))
+      if (stop.item.kind === "event") await syncItinerary(plannedEventIds(nextPlan))
+      notify(`Removed ${stop.title}`)
+    } catch (e) {
+      setPlan((p) => {
+        const items = p[iso] ?? []
+        if (items.some((i) => itemKey(i) === stop.key)) return p
+        const restored = [...items]
+        restored.splice(Math.max(0, Math.min(index, restored.length)), 0, stop.item)
+        return { ...p, [iso]: restored }
+      })
+      const why = e instanceof Error && e.message ? e.message : "the save didn't go through"
+      setRemoveError(`Couldn't remove ${stop.title}—${why} It's back in your plan.`)
+    }
+  }
+  const [removeError, setRemoveError] = useState("")
+  const [email, setEmail] = useState(getNotifyEmail)
+  const [emailState, setEmailState] = useState<"idle" | "saving" | "saved" | "error">(getNotifyEmail() ? "saved" : "idle")
+  const saveEmail = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = email.trim()
+    setEmailState("saving")
+    try {
+      await syncItinerary(plannedEventIds(plan), clean)
+      setNotifyEmail(clean)
+      setEmailState("saved")
+      notify(clean ? "We'll email you if a planned event moves ✉" : "Schedule-change emails turned off")
+    } catch (err) {
+      setEmailState("error")
+      notify((err as Error).message)
+    }
   }
 
   const saveDraft = () => {
@@ -237,6 +281,11 @@ export function Planner({
               </span>
             </div>
           )}
+          {removeError && (
+            <p className="form-error timeline-error" role="alert">
+              {removeError}
+            </p>
+          )}
           <div className="timeline">
             {count === 0 && !draft ? (
               <div className="timeline-empty">
@@ -253,6 +302,7 @@ export function Planner({
                 const gap = prev ? stop.start - prev.end : 0
                 const clash = overlaps.get(stop.key)
                 const e = stop.event
+                const change = e ? getChange(e.id) : undefined
                 return (
                   <div key={stop.key}>
                     {prev && (
@@ -317,8 +367,25 @@ export function Planner({
                               <Icon name="pin" size={14} /> {e.neighborhood}
                             </p>
                           )}
-                          {clash && (
-                            <em className="conflict-badge">Overlaps {clash}</em>
+                          {(clash || change) && (
+                            <span className="stop-badges">
+                              {change && (
+                                <em className="changed-badge" title={`Was ${change.previous.time} on ${formatLongDate(fromISODate(change.previous.dateISO))}`}>
+                                  ✎ Changed
+                                </em>
+                              )}
+                              {clash && (
+                                <em className="conflict-badge">
+                                  <span aria-hidden="true">⚠</span> Time conflict
+                                  <span className="conflict-with"> · overlaps {clash}</span>
+                                </em>
+                              )}
+                            </span>
+                          )}
+                          {change && (
+                            <small className="changed-note">
+                              Was {formatLongDate(fromISODate(change.previous.dateISO)).replace(/,.*/, "")} {change.previous.time} → now {stop.time}
+                            </small>
                           )}
                         </button>
                         <button
@@ -326,7 +393,8 @@ export function Planner({
                           onClick={() => remove(stop)}
                           aria-label={`Remove ${stop.title}`}
                         >
-                          <Icon name="close" size={17} />
+                          <Icon name="close" size={15} />
+                          <span>Remove</span>
                         </button>
                       </article>
                     </div>
@@ -427,6 +495,29 @@ export function Planner({
               </div>
             )}
           </div>
+          <form className="notify-card" onSubmit={saveEmail}>
+            <span className="notify-icon" aria-hidden="true">
+              ✉
+            </span>
+            <label>
+              <b>Email me if a planned event moves</b>
+              <small>We'll only write when an event in your weekend changes time.</small>
+              <span className="notify-row">
+                <input
+                  type="email"
+                  value={email}
+                  placeholder="you@example.com"
+                  onChange={(ev) => {
+                    setEmail(ev.target.value)
+                    setEmailState("idle")
+                  }}
+                />
+                <button className="btn btn-secondary" type="submit" disabled={emailState === "saving"}>
+                  {emailState === "saved" ? "✓ Saved" : emailState === "saving" ? "Saving…" : "Save"}
+                </button>
+              </span>
+            </label>
+          </form>
         </section>
         <aside className="weekend-progress">
           <div className="progress-art">
