@@ -1,6 +1,6 @@
 /** Client for the San Friendcisco API (/api/*). */
 import { useCallback, useEffect, useState } from "react"
-import type { Notice, RowError } from "../../server/notices"
+import { DEMO_NOTICES, type Notice, type RowError } from "../../server/notices"
 import type { Override, RescheduleResult, Slot } from "../../server/schedule"
 
 export type { Notice, RowError, Override, RescheduleResult, Slot }
@@ -55,6 +55,17 @@ function useTopic(topic: "notices" | "events", cb: () => void) {
 }
 
 /* ── City Bulletin ─────────────────────────────────────────── */
+/**
+ * Prototype fallback: when no real notices are published (or storage isn't
+ * configured), show the fictional demo notices — each one labelled "Demo".
+ */
+const DEMO_FALLBACK: Notice[] = DEMO_NOTICES.map((n, i) => ({
+  ...n,
+  id: `demo-${i}`,
+  createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
+  demo: true,
+}))
+
 const SEVERITY_RANK = { urgent: 0, advisory: 1, community: 2 } as const
 export const sortNotices = (list: Notice[]) =>
   [...list].sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || b.createdAt.localeCompare(a.createdAt))
@@ -64,20 +75,20 @@ const activeAt = (n: Notice, now: number) => !n.expiresAt || new Date(n.expiresA
  * Active notices, kept fresh: polls every 30 s, refetches when staff publish
  * or remove (same tab or another tab) and drops notices the moment they expire.
  */
-export function useNotices(pollMs = 30_000) {
+export function useNotices(pollMs = 30_000, withDemo = true) {
   const [notices, setNotices] = useState<Notice[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const load = useCallback(async () => {
     try {
       const { notices } = await api<{ notices: Notice[] }>("/notices")
-      setNotices(notices)
+      setNotices(notices.length ? notices : withDemo ? DEMO_FALLBACK : [])
       setError(null)
     } catch (e) {
       setError(e instanceof ApiError && e.notConfigured ? null : (e as Error).message)
-      setNotices((n) => n ?? [])
+      setNotices(withDemo ? DEMO_FALLBACK : [])
     }
-  }, [])
+  }, [withDemo])
   useEffect(() => {
     load()
     const id = window.setInterval(load, pollMs)

@@ -7,6 +7,8 @@ import { Button } from "@/components/Button"
 import { EventCard } from "@/components/EventCard"
 import { Icon } from "@/components/Icon"
 import { Mascot } from "@/components/Mascot"
+import { CityBulletin, UrgentBanner } from "@/components/CityBulletin"
+import { useNotices } from "@/lib/api"
 import { ORIGIN } from "@/lib/geo"
 import { toISODate } from "@/lib/dates"
 import { forecastFor, useForecast } from "@/lib/weather"
@@ -28,6 +30,7 @@ export function Discover({
 }) {
   const [query, setQuery] = useState("")
   const forecast = useForecast()
+  const { notices, error: noticeError } = useNotices()
   const today = forecastFor(forecast, toISODate(new Date()))
   const [category, setCategory] = useState<string>("All")
   const [date, setDate] = useState<DateFilter>("This Weekend")
@@ -38,6 +41,7 @@ export function Discover({
   const inPlan = plannedIds
   return (
     <main className="page discover-page">
+      <UrgentBanner notices={notices} />
       <section className="discover-intro">
         <div>
           <span className="eyebrow">
@@ -125,6 +129,7 @@ export function Discover({
           ))}
         </div>
       </div>
+      <CityBulletin notices={notices} error={noticeError} compact />
       <div className="results-head">
         <div>
           <span className="mobile-nearby-label">

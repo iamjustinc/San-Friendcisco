@@ -110,7 +110,7 @@ function BulletinManager({ notify }: { notify: (m: string) => void }) {
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [confirm, setConfirm] = useState(false)
-  const { notices, reload } = useNotices(15_000)
+  const { notices, reload } = useNotices(15_000, false)
 
   const fieldErr = (row: number, field: RowError["field"]) => errors.find((e) => e.row === row && e.field === field)?.message
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)))

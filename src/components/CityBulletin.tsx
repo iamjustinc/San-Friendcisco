@@ -45,12 +45,12 @@ export function UrgentBanner({ notices }: { notices: Notice[] | null }) {
 const VISIBLE = 3
 
 /** Neighborhood noticeboard from the mayor's office. */
-export function CityBulletin({ notices, error }: { notices: Notice[] | null; error: string | null }) {
+export function CityBulletin({ notices, error, compact = false }: { notices: Notice[] | null; error: string | null; compact?: boolean }) {
   const [all, setAll] = useState(false)
   const list = notices ?? []
   const shown = all ? list : list.slice(0, VISIBLE)
   return (
-    <section className="city-bulletin" id="city-bulletin" aria-labelledby="bulletin-title">
+    <section className={`city-bulletin${compact ? " is-compact" : ""}`} id="city-bulletin" aria-labelledby="bulletin-title">
       <div className="bulletin-board">
         <header className="bulletin-head">
           <span className="bulletin-seal" aria-hidden="true">

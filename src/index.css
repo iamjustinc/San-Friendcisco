@@ -2303,3 +2303,13 @@ footer a { color: inherit; text-decoration: underline dotted; }
   .notify-icon { display: none; }
   .notify-row { flex-direction: column; }
 }
+/* Bulletin inside Discover: full width of the page column, tighter spacing */
+.discover-page .urgent-banner { margin: 0 0 18px; max-width: none; }
+.city-bulletin.is-compact { padding: 0; max-width: none; margin: 28px 0 8px; }
+.city-bulletin.is-compact .bulletin-board { padding: 18px 20px 20px; }
+.city-bulletin.is-compact .bulletin-head h2 { font-size: 24px; }
+.city-bulletin.is-compact .notice h3 { font-size: 16px; }
+@media (max-width: 900px) {
+  .discover-page .urgent-banner { margin: 0 0 14px; }
+  .city-bulletin.is-compact { margin: 22px 0 4px; }
+}
